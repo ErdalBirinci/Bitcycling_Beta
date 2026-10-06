@@ -6,6 +6,13 @@ A social app that encourages cycling for health and fitness. Under the **Ride/Ea
 > This repository is a **light modern-themed**, mobile-first **PWA prototype** — no installation required,
 > every flow works end to end, and data is kept in `localStorage`.
 
+<p align="center">
+  <img src="docs/screenshots/01-landing-hero.jpg" alt="Bitcycling landing page — hero with the 1:1 phone mockup" width="100%">
+</p>
+
+> 📸 Every screenshot in this README was captured from the running prototype and lives in
+> [`docs/screenshots/`](docs/screenshots) — 24 shots covering the landing page, the read-only panel and all PWA screens.
+
 ---
 
 ## Running
@@ -42,10 +49,18 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 - Access fee: one-time €1 card payment (the demo never charges a real card)
 - There is also an *Explore with demo data* quick sign-in and a regular (2FA-protected) sign-in.
 
+| Welcome screen | Sign-up · 1 of 4 steps |
+|---|---|
+| <img src="docs/screenshots/23-app-auth.jpg" alt="Welcome screen" width="300"> | <img src="docs/screenshots/24-app-signup.jpg" alt="Sign-up — first of four steps" width="300"> |
+
 **2. Home**
 - BTCYC balance card + daily 100 km ring, `≈ €` equivalent
 - Stats: km today / BTCYC today / total km / QR bonus
 - Ways to earn, recent activity, community leaderboard, social feed
+
+<p align="center">
+  <img src="docs/screenshots/15-app-home.jpg" alt="Home screen — balance card, ring and stats" width="300">
+</p>
 
 **3. Ride (the ride/earn core)**
 - **Source selection:** *Simulation* (1× / 60× / 600× time acceleration) or *Real GPS* (`watchPosition` + haversine)
@@ -54,17 +69,29 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 - **Daily 100 km limit**, automatic credit of 1 BTCYC every 20 km (confetti + toast)
 - Finish → ride summary modal (km, duration, avg. speed, eligible km)
 
+| Live ride · speedometer | Ride completed |
+|---|---|
+| <img src="docs/screenshots/21-app-ride.jpg" alt="Ride screen with map and speedometer" width="300"> | <img src="docs/screenshots/22-app-ride-summary.jpg" alt="Ride completed summary modal" width="300"> |
+
 **4. Market**
 - Category chips + search, 16 products, store tags
 - BTCYC redemption confirmation → balance drops, an order is created, redemption history
 - If the balance is insufficient, a "Go ride" prompt appears
 - Store rental pitch (B2B revenue model for brands)
 
+<p align="center">
+  <img src="docs/screenshots/17-app-market.jpg" alt="Market — categories, products and store rental" width="300">
+</p>
+
 **5. Events**
 - City-based QR scanning → 1–5 BTCYC bonus (10 codes per day)
 - Bitcycling Bike Fest (2× per year) registration flow
 - 3 competitions: longest distance, most QR scans, social media share
 - Monthly leaderboard (the user's row highlighted)
+
+<p align="center">
+  <img src="docs/screenshots/18-app-events.jpg" alt="Events — QR bonus scanning and Bike Fest" width="300">
+</p>
 
 **6. Wallet & transfers** (when tapping the balance chip)
 - **Unique wallet address** (`BCYC-XXXX-XXXX`): generated for every user at sign-up, copyable.
@@ -75,11 +102,19 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 - Balance / earned / spent / ≈ €, ride-km-QR summaries
 - Filterable transaction ledger (earnings / spending / bonus / **transfer**); outgoing `↗` and incoming `↙` movements are shown separately
 
+<p align="center">
+  <img src="docs/screenshots/19-app-wallet.jpg" alt="Wallet — balance, address and transaction ledger" width="300">
+</p>
+
 **7. Profile & security**
 - Verification badges, 2FA on/off, speed violation history, selfie update
 - **Devices and sessions:** active session list, remote sign-out
 - **Daily transfer limit** (100 BTCYC/day) indicator and a mandatory check on send
 - Stats, `€1 access` payment, data-sharing consent, theme (light/dark), settings, reset/sign out
+
+<p align="center">
+  <img src="docs/screenshots/20-app-profile.jpg" alt="Profile — verification, security and devices" width="300">
+</p>
 
 ---
 
@@ -88,6 +123,11 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 **Theme and micro-animations**
 - **Dark theme:** toggle with the moon/sun button in the top bar or via Profile → Settings → *Theme*; the preference is persistent.
   Tiles are darkened with a CSS filter in dark mode, and the `theme-color` meta tag stays in sync.
+
+<p align="center">
+  <img src="docs/screenshots/16-app-dark.jpg" alt="Home screen in dark theme" width="300">
+</p>
+
 - **In-page counter animation:** balance and km values tick up with a smooth counter, plus a balance pulse on change.
 - **Staggered view entrance:** cards appear one after another as tabs open; bar charts grow, lines draw.
 - **Empty-state illustrations** and **keyboard focus rings** (`:focus-visible`).
@@ -195,6 +235,14 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
   km, and with the monthly earnings the **redeemable products** turn into a white chip (a 14-product list);
   4 rule cards (20 km = 1 BTCYC, 100 km/day, 40 km/h, 1 BTCYC = 0.80 €) stand beside it.
 
+| How the app works · 4 steps | 8-module feature grid |
+|---|---|
+| <img src="docs/screenshots/03-landing-how.jpg" alt="How the app works — 4 steps" width="100%"> | <img src="docs/screenshots/05-landing-features.jpg" alt="Feature grid — 8 modules" width="100%"> |
+
+| Marketplace preview | Interactive earnings calculator |
+|---|---|
+| <img src="docs/screenshots/07-landing-market.jpg" alt="Marketplace preview — 6 products" width="100%"> | <img src="docs/screenshots/04-landing-calculator.jpg" alt="Earnings calculator with rule cards" width="100%"> |
+
 **Visual enrichment (landing)**
 - **Hero decorations:** an **animated dashed route SVG** behind the phone mockup (animated dash + two pins),
   two blurred color orbs, three **floating notification chips** (+1 BTCYC · 20 km completed / 17.2 km/h · within the limit /
@@ -213,12 +261,24 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 - Responsiveness: at ≤360 px the top bar + fact cards compact, **at ≤340 px the phone mockup scales with `zoom:.86`**
   (no clipping/overflow); `prefers-reduced-motion` stops the strip/badge/orb animations.
 
+| Numbers band + marquee strip | Bike Fest band with live leaderboard |
+|---|---|
+| <img src="docs/screenshots/02-landing-numbers.jpg" alt="Numbers band with animated counters" width="100%"> | <img src="docs/screenshots/06-landing-bikefest.jpg" alt="Bike Fest band — dates, prize pool, leaderboard" width="100%"> |
+
+| Community comments | FAQ + closing CTA |
+|---|---|
+| <img src="docs/screenshots/08-landing-comments.jpg" alt="Community comments — three quote cards" width="100%"> | <img src="docs/screenshots/09-landing-faq.jpg" alt="Frequently asked questions and the closing CTA" width="100%"> |
+
 **Sign-in & session**
 - Registered **email + 6-digit 2FA** (`240519`); invalid email format, no account, email mismatch
   (the registered address is hinted), wrong code — all four error paths were tested individually.
 - A successful sign-in survives a page reload via `sessionStorage`; **sign out** returns to the landing page.
 - If there are no records at all, **"explore the dashboard with demo data"** generates demo data and opens the dashboard
   (the generated data is fully compatible with the PWA).
+
+<p align="center">
+  <img src="docs/screenshots/10-landing-login.jpg" alt="Sign-in section — email and 2FA code" width="100%">
+</p>
 
 **Dashboard cards** (all read-only from `localStorage["bitcycling.v1"]`)
 - 6 KPIs (balance + €, total earnings, today km/limit, total km, rides + pedaling time, badges/level),
@@ -230,6 +290,14 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 - The icon set also works here with `ICONS` + `EMOJI_ICONS` back-compat; the layout uses the same
   PWA tokens (emerald, gold, `#F2F6F4`, Manrope + Space Grotesk), a glass sticky top bar, a `.reveal` staggered entrance
   (respecting `prefers-reduced-motion`), responsive breakpoints at 1080/900/640 px.
+
+| Dashboard header + 6 KPIs, level & daily goal | 7-day distance + 30-day earnings charts |
+|---|---|
+| <img src="docs/screenshots/11-panel-dashboard.jpg" alt="Dashboard — KPIs, level and daily goal" width="100%"> | <img src="docs/screenshots/12-panel-charts.jpg" alt="Dashboard — distance and earnings charts" width="100%"> |
+
+| Activity ledger + my rides | Quests & badges |
+|---|---|
+| <img src="docs/screenshots/13-panel-ledger.jpg" alt="Dashboard — recent activity and rides" width="100%"> | <img src="docs/screenshots/14-panel-quests.jpg" alt="Dashboard — quests, badges, orders, notifications" width="100%"> |
 
 > Test: calculator scenarios (0/150/300/700/800 km), sign-in error paths + successful sign-in, session
 > restore and sign-out, and the dashboard KPI/badge/quest/list/chart counts were verified with DOM assertions;
