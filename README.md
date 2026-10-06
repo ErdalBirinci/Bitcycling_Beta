@@ -40,6 +40,29 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 
 ---
 
+## Publishing on GitHub Pages
+
+The repository is **private** and Pages is intentionally **turned off** — free GitHub plans only support Pages
+on public repositories, and the site was cancelled on purpose. Everything (HTML/CSS/JS/manifest/service worker)
+already uses **relative paths**, so no code changes are ever needed for the `/<repo>/` sub-path.
+
+If you decide to publish later, follow this exact order. The one thing that broke the previous attempt was
+deleting the Pages site **while a `deploy` job was still running**: the deploy action polls the site for its
+status, every poll returns `404`, and after ~10 retries (≈ 5 minutes) it aborts with
+`Too many errors, aborting! Failed with status code: 404`.
+
+1. Make the repository **public** (Settings → General → Visibility and access).
+2. Enable Pages from `main`, folder `/` (Settings → Pages → Deploy from a branch) and **wait for the first
+   build to finish** — the API must report `status: "built"` before you do anything else.
+3. Re-add **`.nojekyll`** to the repo root (it skips Jekyll processing), then push.
+4. To take it down: **cancel any in-flight run first** (`POST /repos/<owner>/<repo>/actions/runs/<id>/cancel`),
+   wait until no `pages build and deployment` run is in progress, and only then delete the Pages site
+   (`DELETE /repos/<owner>/<repo>/pages`).
+5. Clean up afterwards: delete the leftover workflow runs and the `github-pages` deployment record so the
+   Actions tab stays free of red entries.
+
+---
+
 ## Screens and flows
 
 **1. Sign in / Sign up (4 steps)**
