@@ -17,6 +17,10 @@ A social app that encourages cycling for health and fitness. Under the **Ride/Ea
 
 ## Running
 
+> 🌐 **Live on GitHub Pages:** [https://erdalbirinci.github.io/Bitcycling_Beta/](https://erdalbirinci.github.io/Bitcycling_Beta/) — PWA (`index.html`) ·
+> [https://erdalbirinci.github.io/Bitcycling_Beta/web.html](https://erdalbirinci.github.io/Bitcycling_Beta/web.html) — landing page & user dashboard.
+> Every path is relative (`./`), so the app also works from any sub-folder static host.
+
 ```bash
 node server.js
 # → http://127.0.0.1:4173/            ← PWA (index.html)
