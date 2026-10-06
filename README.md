@@ -1,0 +1,294 @@
+# Bitcycling 🚴 — Pedal, earn BTCYC, redeem it for real products
+
+A social app that encourages cycling for health and fitness. Under the **Ride/Earn** principle, every
+**20 km** measured via GPS earns **1 BTCYC**; savings are redeemed in the marketplace for real products.
+
+> This repository is a **light modern-themed**, mobile-first **PWA prototype** — no installation required,
+> every flow works end to end, and data is kept in `localStorage`.
+
+---
+
+## Running
+
+```bash
+node server.js
+# → http://127.0.0.1:4173/            ← PWA (index.html)
+# → http://127.0.0.1:4173/web.html    ← landing page & user dashboard
+```
+
+Opening `index.html` directly in a browser also works without the server (the service worker only kicks in over HTTP).
+
+For a phone view: browser developer tools → responsive/modern device viewport.
+
+### Code files
+
+| File | Purpose |
+|---|---|
+| `index.html` | All screens (auth + 5 tabs + modal infrastructure) |
+| `styles.css` | Light modern theme: emerald accent, gold BTCYC, glass surfaces |
+| `app.js` | State management, ride engine, marketplace, events, profile |
+| `manifest.webmanifest` + `icon.svg` + `sw.js` | PWA: install, theme color, offline shell |
+| `web.html` + `web.css` + `web.js` | Landing page & read-only user dashboard (v4) |
+| `server.js` | Local preview server for development (4173) |
+
+---
+
+## Screens and flows
+
+**1. Sign in / Sign up (4 steps)**
+- Info: real first name, last name, email, phone (required, format-validated)
+- Selfie: profile photo from the camera or the gallery
+- 2FA: 6-digit code (demo code `240519`)
+- Access fee: one-time €1 card payment (the demo never charges a real card)
+- There is also an *Explore with demo data* quick sign-in and a regular (2FA-protected) sign-in.
+
+**2. Home**
+- BTCYC balance card + daily 100 km ring, `≈ €` equivalent
+- Stats: km today / BTCYC today / total km / QR bonus
+- Ways to earn, recent activity, community leaderboard, social feed
+
+**3. Ride (the ride/earn core)**
+- **Source selection:** *Simulation* (1× / 60× / 600× time acceleration) or *Real GPS* (`watchPosition` + haversine)
+- Live: distance, duration, **speedometer** (0–50 km/h needle gauge), eligible km, avg. speed, route animation
+- **40 km/h limit:** a red alert the moment it is exceeded, that segment does not count toward BTCYC, and a violation is logged
+- **Daily 100 km limit**, automatic credit of 1 BTCYC every 20 km (confetti + toast)
+- Finish → ride summary modal (km, duration, avg. speed, eligible km)
+
+**4. Market**
+- Category chips + search, 16 products, store tags
+- BTCYC redemption confirmation → balance drops, an order is created, redemption history
+- If the balance is insufficient, a "Go ride" prompt appears
+- Store rental pitch (B2B revenue model for brands)
+
+**5. Events**
+- City-based QR scanning → 1–5 BTCYC bonus (10 codes per day)
+- Bitcycling Bike Fest (2× per year) registration flow
+- 3 competitions: longest distance, most QR scans, social media share
+- Monthly leaderboard (the user's row highlighted)
+
+**6. Wallet & transfers** (when tapping the balance chip)
+- **Unique wallet address** (`BCYC-XXXX-XXXX`): generated for every user at sign-up, copyable.
+- **Wallet-to-wallet transfer:** pick a recipient from contacts or paste a wallet code → amount (quick chips) → note → **2FA code** → send.
+  - Security: sending to your own wallet, an unknown address, insufficient balance and a wrong 2FA code are all blocked.
+  - On the success screen: **transaction no (TRX-xxxx)**, the amount sent and the remaining balance.
+- **Get my address:** incoming transfers via your own wallet code + QR.
+- Balance / earned / spent / ≈ €, ride-km-QR summaries
+- Filterable transaction ledger (earnings / spending / bonus / **transfer**); outgoing `↗` and incoming `↙` movements are shown separately
+
+**7. Profile & security**
+- Verification badges, 2FA on/off, speed violation history, selfie update
+- **Devices and sessions:** active session list, remote sign-out
+- **Daily transfer limit** (100 BTCYC/day) indicator and a mandatory check on send
+- Stats, `€1 access` payment, data-sharing consent, theme (light/dark), settings, reset/sign out
+
+---
+
+## v2 — Visual polish, map, social & security pack
+
+**Theme and micro-animations**
+- **Dark theme:** toggle with the moon/sun button in the top bar or via Profile → Settings → *Theme*; the preference is persistent.
+  Tiles are darkened with a CSS filter in dark mode, and the `theme-color` meta tag stays in sync.
+- **In-page counter animation:** balance and km values tick up with a smooth counter, plus a balance pulse on change.
+- **Staggered view entrance:** cards appear one after another as tabs open; bar charts grow, lines draw.
+- **Empty-state illustrations** and **keyboard focus rings** (`:focus-visible`).
+
+**Real map + route history (Leaflet · OpenStreetMap)**
+- A real map on the ride screen; in the simulation the route is generated around the city, in GPS mode on the real plane the
+  **route polyline** is drawn live (sampled every 60 m, at most 300 points per ride).
+- **Ride history:** every finished ride lands in the list → tapping a row opens the **route map** (start/finish
+  markers, fitted to the bounds) + the summary grid. If offline or the map tiles are unavailable, an explanatory status is shown.
+
+**Social pack & gamification**
+- Feed interactions: **like** (heart icon on/off), **comment** (modal list + submit), **share**.
+- **Friends:** add a friend from the list; **invite code** (your own code is copied) — the `PEDAL5`, `BIKE26`,
+  `CITY26` codes grant a **+2 BTCYC** invite bonus (once per person).
+- **Badges (11):** first pedal, 50/250/1,000 km, first/25 BTCYC, QR hunter, 7-day streak, Bike Fest, social, quester.
+- **Quests & level:** the home screen has a **quest card** — daily (ride 10 km / scan 1 QR / interact in the feed)
+  and weekly (50 km / 3 rides) quests, a progress bar and an instant BTCYC reward via **"Claim"**
+  (keyed by period: daily `dayKey`, weekly Monday key → automatic refresh).
+  **XP/8 levels** (Rookie → Bitcycling Ambassador): XP is derived (km + QR + ride + badge + quest),
+  the level card progress bar matches the `★ Lv.x` badge in the profile; 5 quests earns the *Quester* badge.
+  New badge → confetti + toast + notification.
+- **Streaks and goals:** a flame-icon streak chip on the home screen, plus a 7-day streak strip + weekly 100 km goal bar in the profile.
+- **Notification center:** bell button → list with unread badges (transfer, credit, violation, badge, security).
+
+**Real QR camera scanning (jsQR)**
+- Events → *Scan with camera*: opens the front/rear camera, a scanning frame and an animated scan line,
+  real QR decoding via jsQR → instant bonus. If permission is missing/unavailable, a card explaining the error and a
+  *simulate* button (demo) appear. The camera image never leaves the device.
+
+**Security measures**
+- **Suspension flow:** on the 3rd speed violation the ride stops and a full-screen **"Account suspended"** screen opens
+  (violation record list, **Appeal** → 48-hour review record, demo reactivation).
+- **Device/session list** and remote sign-out; **daily 100 BTCYC transfer limit** (remaining quota shown in the modal +
+  blocking on send).
+
+**Statistics charts**
+- Profile → *Charts*: **last-7-days distance bar chart** (day labels, animated) and a
+  **last-30-days BTCYC earnings line/area chart** (gradient fill, draw animation), with their totals.
+
+---
+
+## v3 — Visual improvements (6 packages)
+
+**1. SVG icon set (emoji → Lucide-style inline SVG)**
+- In `app.js`, an `ICONS` map + `ico(name, cls)` generator: 24×24, `stroke-width:2`, `currentColor`
+  inherits the color of the surface it sits on; thanks to `.ico { width:1em; height:1em }` it scales with the container's
+  `font-size` (helmet 40 px, badge 24 px, product image 2.5 rem, detail hero 62 px).
+- The `data-ico="name"` slots in static HTML are filled once by `hydrateIcons()`; dynamic lists
+  emit `ico()` calls directly (quest, badge, notification, ledger, ranking, session, empty states).
+- **Backward compatibility:** notification/order data stored in `localStorage` as old emoji is
+  converted to SVG via the `EMOJI_ICONS` map; unknown values are shown as-is (no crash).
+  User content (feed texts, comments) is not passed through the icon engine.
+
+**2. Speedometer while riding (SVG gauge)**
+- `0–50 km/h` arc: green `0–32`, gold `32–40`, red `40–50`; the **40 km/h limit marker** sits outside the
+  arc as a thick tick. `buildGauge()` generates a tick + label every 10 km/h.
+- The needle (`#gaugeNeedle`) rotates with `rotate(v/50·180°)` (`transform-box: view-box`, smooth transition),
+  anchored to the central hub; on a limit breach the needle, the big readout and the flag turn red.
+- The large central readout (`0 km/h`) does not overlap the arc; the "Current speed" box was replaced by
+  the **"Eligible km"** metric (`r.eligible`) — so it stays visible that over-limit segments never turn into earnings.
+
+**3. Button & card hierarchy (market)**
+- `.p-btn` = **solid emerald** on redeemable products ("Redeem"), **ghost** (`.alt`, "Details") on the rest,
+  **dashed border** in the insufficient/ghost state (disabled).
+- Product images were unified into one format: a neutral gradient + `data-cat` radial category highlight
+  (the per-product random `grad` inline style was removed), store tag on top, gold price below.
+
+**4. QR viewfinder card**
+- A frame with four corner brackets (`<i>` brackets), a dashed emerald border and an up-down scan line
+  (`qScan`); while "scanning", the line speeds up with `.is-spin` and the card pulses.
+
+**5. Glass top bar + transitions**
+- A glass surface in the top bar (`rgba(255,255,255,.62)` + `blur(20px) saturate(1.6)`); when `#views` is
+  scrolled, `.is-scrolled` makes it more opaque, bordered and shadowed (a dark-glass equivalent in dark mode).
+- View transition via `viewIn` + 40 ms staggered card entrance; the theme button is a moon/sun SVG icon.
+
+**6. Dark mode depth polish**
+- Surfaces use a **tinted gradient** instead of flat dark (with `rgba(255,255,255,.043)` on top), double-layer
+  shadows on cards; a **subtle emerald glow** on hero/wallet/price/fest cards.
+- Dark glass top bar & tab bar, dark QR viewfinder, dark product image/button variants, hub-marker
+  colors and the gold price highlight are collected in a separate CSS block.
+
+> All six packages were verified with DOM assertions (icon count, 6 ticks/labels, needle rotation,
+> 4 QR corners, 10 solid / 6 ghost buttons, glass top bar class, dark surface values);
+> all five tabs were navigated and the **console was error-free**.
+
+---
+
+## v4 — Landing page & user dashboard (`web.html`)
+
+A **single-file web page** running on the same origin without touching the PWA: sections introducing the
+app up top, a sign-in card at the bottom — once you sign in, the page turns into a **read-only user dashboard**
+(`#landing` ↔ `#panel`). The same `web.css`/`web.js` drive both regions.
+
+**Landing sections**
+- Hero: slogan + **a phone mockup that is a full-scale (1:1) copy of the app's home screen**: glass top bar
+  (logo, ₿ balance chip, theme + bell buttons), greeting + streak badge + avatar, ₿ balance card and the daily
+  100 km **ring** (offset 251.3·(1−prog), same as the PWA), "Start ride"/"Scan QR", 4 stat cards,
+  "Ways to earn" cards and 5-tab bottom navigation — the mockup values are read **live** from `localStorage` state;
+  sign-up/CTA buttons and the 20 km / 100 km / 0.80 € fact chips stand beside it.
+- **4 steps** (sign up → pedal → bonus → redeem), an **8-module feature grid**, a marketplace preview
+  (6 products, BTCYC + € price) and a **6-question FAQ** (`<details>` accordion, no JS).
+- **Interactive earnings calculator:** weekly km (number field + synced slider, 0–700) → weekly/monthly
+  BTCYC, € equivalent and daily average; above 700 km (the 100 km/day limit) a **red warning** explains the excess
+  km, and with the monthly earnings the **redeemable products** turn into a white chip (a 14-product list);
+  4 rule cards (20 km = 1 BTCYC, 100 km/day, 40 km/h, 1 BTCYC = 0.80 €) stand beside it.
+
+**Visual enrichment (landing)**
+- **Hero decorations:** an **animated dashed route SVG** behind the phone mockup (animated dash + two pins),
+  two blurred color orbs, three **floating notification chips** (+1 BTCYC · 20 km completed / 17.2 km/h · within the limit /
+  QR +2 BTCYC · city bonus) and a **social proof row** (avatar stack + a 4.8/5-star SVG).
+- **Numbers band:** 4 **counter animations** on a dark gradient background (12,400+ cyclists, 1,860,000 km,
+  93,000 BTCYC, 16 products) — `IntersectionObserver` + rAF, en-US formatted, jumping straight to the final value under
+  `prefers-reduced-motion`; below it a **marquee strip** (7 rules, two copies in a seamless `translateX(-50%)` loop).
+- **In-section motion:** **dashed connecting lines** between steps + a top line/icon gradient that fills on hover,
+  **colored corner blobs** that grow on hover in feature cards, per-product colored gradient scenes in
+  market cards and a lifting icon.
+- **Bike Fest band** (`#events`): date/prize-pool cards + a **live leaderboard mock** (medal rows,
+  the "You" row highlighted) and a scrolling gold "Join +2 BTCYC" badge.
+- **Community comments** (`#comments`): 3 quote cards (stars, gradient avatar, km/streak/badge metric chip).
+- **Closing CTA band:** the "Ride. Earn. Repeat." punchline, floating ₿ coins, two action buttons; the sign-in section
+  gets a gradient background; before the footer a **slogan strip** (Pedal, earn. · Ride. Earn. Repeat. …).
+- Responsiveness: at ≤360 px the top bar + fact cards compact, **at ≤340 px the phone mockup scales with `zoom:.86`**
+  (no clipping/overflow); `prefers-reduced-motion` stops the strip/badge/orb animations.
+
+**Sign-in & session**
+- Registered **email + 6-digit 2FA** (`240519`); invalid email format, no account, email mismatch
+  (the registered address is hinted), wrong code — all four error paths were tested individually.
+- A successful sign-in survives a page reload via `sessionStorage`; **sign out** returns to the landing page.
+- If there are no records at all, **"explore the dashboard with demo data"** generates demo data and opens the dashboard
+  (the generated data is fully compatible with the PWA).
+
+**Dashboard cards** (all read-only from `localStorage["bitcycling.v1"]`)
+- 6 KPIs (balance + €, total earnings, today km/limit, total km, rides + pedaling time, badges/level),
+  a **level & XP** bar (same `LEVELS` + XP formula as the PWA), a **daily goal** (100 km limit,
+  remaining km → BTCYC), a **last-7-days bar chart** and a **30-day earnings area chart** (same `last7`/ledger logic).
+- Recent activity ledger, rides (km/min/avg. speed + the ride's BTCYC equivalent), 5 quests (progress +
+  Claimed/Ready status), 11 badges, orders, notifications, **profile & membership** (wallet ID, invite code,
+  2FA/phone/payment tags) and a **security card** (sessions + speed violation record).
+- The icon set also works here with `ICONS` + `EMOJI_ICONS` back-compat; the layout uses the same
+  PWA tokens (emerald, gold, `#F2F6F4`, Manrope + Space Grotesk), a glass sticky top bar, a `.reveal` staggered entrance
+  (respecting `prefers-reduced-motion`), responsive breakpoints at 1080/900/640 px.
+
+> Test: calculator scenarios (0/150/300/700/800 km), sign-in error paths + successful sign-in, session
+> restore and sign-out, and the dashboard KPI/badge/quest/list/chart counts were verified with DOM assertions;
+> the PWA `index.html` opened with demo data ran **error-free in the console**, and the `web.html` console showed
+> **0 warnings / 0 errors**. Screenshots: dashboard, hero, calculator, sign-in card.
+>
+> **Landing enrichment tests:** 11 sections in place, 60/60 icons hydrated (0 pending `data-ico`),
+> counters at their target values (12,400+ / 1,860,000 km / 93,000 BTCYC / 16), 2 copies each in the ticker &
+> slogan strip, mockup/route/chip/comment/CTA assets complete; existing counts preserved (4 steps, 8 features, 6 products,
+> 6 FAQ, 14 chips, calculator 7.50). Measured with hidden iframes at **320/340/341/360 px**: 0 horizontal overflow,
+> the mockup is not clipped; on desktop `scrollWidth − clientWidth = 0`. Demo seed → sign out → sign in with email+2FA →
+> 6 KPI → sign-out regression, console error-free.
+>
+> The phone mockup was also compared **1:1 against the real PWA home screen**: balance 13.75, ring offset
+> 220.139, greeting/streak/avatar, 4 stats (12.4 / 1 / 62.4 / 7), "Ways to earn" cards, 5-tab
+> navigation and the theme icon (moon in light mode) all match; the mockup values are read live from state, with no
+> overflow at 340/320/300 px widths.
+
+---
+
+## Business rules (exact match with the project file)
+
+| Rule | Implementation |
+|---|---|
+| 20 km = 1 BTCYC | Cumulative credit inside `accumulate()` |
+| Daily max 100 km | Credit capped with `min(todayEligibleKm, 100)` |
+| 40 km/h speed limit | Over-limit segment does not count as `eligible` + violation log |
+| Repeated violation → suspension | Ride stops on the 3rd violation + full-screen suspension, appeal flow |
+| Real info + selfie + 2FA | Mandatory step in the sign-up flow |
+| €1 app fee | 4th step of the sign-up flow |
+| QR events (city/country) | 1–5 BTCYC, 10 codes per day; real camera scanning |
+| Bike Fest (2× per year) | Event card + registration |
+| Competition prizes | Distance / QR / social prizes |
+| Store rental (brands) | B2B pitch in the Market section |
+| BTCYC → Euro value | `BTCYC_EUR = 0.8` (long-term goal: exchange listing) |
+| Wallet-to-wallet transfer | Unique `BCYC-` address, mandatory 2FA, `send/receive` in the ledger with a transaction no |
+
+---
+
+## Technical notes
+
+- **Theme:** default **light** — `--primary #059669` (emerald), gold BTCYC badge, light `#F2F6F4` background,
+  18–26 px corner radius, `Manrope` + `Space Grotesk`, phone frame (≥820 px). `data-theme="dark"`
+  selects the dark variant (`#0B1412` background, semi-transparent surfaces); all colors are derived from CSS variables.
+- **Map:** Leaflet 1.9.4 + OpenStreetMap tiles (keyless); if the CDN cannot be loaded, the SVG route
+  animation on the ride screen stays active. If the jsQR 1.4.0 library is defined, camera scanning kicks in.
+- **State:** a single object `localStorage["bitcycling.v1"]`; daily counters reset when the day changes
+  (including the transfer limit); badges, likes, comments, friends, notifications, streaks and the session list live here too.
+- **PWA:** `manifest` + service worker (network-first on all GET requests, cached shell when offline).
+- **Ride engine:** per-second tick; speed is a random walk (11–37 km/h) with a 3.5% chance of a short over-limit spike
+  (limit +2…+9 km/h);
+  in the simulation time is accelerated by `mult`; a route point is generated on every tick (`simPoint`).
+- **Tested flows:** start ride → credit → finish summary → route map, QR bonus (camera + sim),
+  marketplace redemption, transfer (limit + 2FA), invite code, friends/session, badge/streak, suspension + appeal,
+  theme switch (including the tile filter), sign-out/reset, **visual packs** (icon set, speedometer,
+  button/card hierarchy, QR viewfinder, glass top bar, dark depth) — **console error-free**.
+- **Web page tests (`web.html`):** calculator (0/150/300/700/800 km scenarios + product chips),
+  sign-in error paths (invalid email, no account, wrong email, wrong 2FA), successful sign-in +
+  session restore + sign-out, all dashboard cards (KPI, level, daily goal, 2 charts, ledger,
+  rides, quest, badge, order, notification, profile, security), data compatibility with the PWA and the
+  **1:1 match between the phone mockup and the PWA home screen** (balance, ring offset, stats, tab names, live updates,
+  no overflow at 300–340 px) — **0 warnings / 0 errors**.
