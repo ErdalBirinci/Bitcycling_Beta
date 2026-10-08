@@ -87,6 +87,17 @@ Pages site while a `pages build and deployment` run is in flight.
 
 Demo sign-in for the PWA: `alex@bitcycling.app` · 2FA code `240519`.
 
+## Investor deck
+
+`investor-deck.html` (repo root) is a self-contained, 18-slide investor presentation covering the full
+story: problem → solution → earning engine → product tour → marketplace → engagement → trust & safety →
+live demo → technology → business model → market & competition → roadmap → legal note → the ask.
+
+- Open it in any browser; navigate with **← / →** (or click / swipe), press **P** to print.
+- Export a PDF via **Ctrl/Cmd + P → Save as PDF** (A4 landscape, one slide per page).
+- Key app screenshots are embedded from `docs/screenshots/` (relative paths).
+- Fill the `[ placeholders ]` (ask amount, terms, team, contact) before presenting.
+
 ---
 
 ## Screens and flows
