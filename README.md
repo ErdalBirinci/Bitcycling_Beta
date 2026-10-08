@@ -61,6 +61,32 @@ status, every poll returns `404`, and after ~10 retries (≈ 5 minutes) it abort
 5. Clean up afterwards: delete the leftover workflow runs and the `github-pages` deployment record so the
    Actions tab stays free of red entries.
 
+## Public demo mirror (for investors)
+
+This repository stays **private**; a public, deploy-only mirror carries the live demo:
+
+- **Landing page (front door):** https://erdalbirinci.github.io/Bitcycling/
+- **PWA:** https://erdalbirinci.github.io/Bitcycling/app.html
+- `web.html` there is an instant redirect to the landing page, so already-shared links keep working.
+
+The mirror ([github.com/ErdalBirinci/Bitcycling](https://github.com/ErdalBirinci/Bitcycling)) contains only the
+deployable build (no `server.js`, no `docs/`, no history of this repo) and swaps the entry points so the
+marketing page is what an investor sees first. Local demo checkout lives next to this repo in `bitcycling-demo/`.
+After any change here, sync with one command:
+
+```powershell
+.\sync-demo.ps1                  # copy + patch + commit + push the demo mirror
+.\sync-demo.ps1 -Message "..."   # custom commit message
+.\sync-demo.ps1 -NoPush          # local commit only, push later
+```
+
+The script performs the entry-point swap (`web.html` → demo `index.html`, `index.html` → demo `app.html`,
+redirect page, manifest `start_url`, service-worker cache/fallback) and leaves the demo's own README alone.
+Pages rebuilds automatically on every push — the safe order above still applies: never delete or toggle the
+Pages site while a `pages build and deployment` run is in flight.
+
+Demo sign-in for the PWA: `alex@bitcycling.app` · 2FA code `240519`.
+
 ---
 
 ## Screens and flows
