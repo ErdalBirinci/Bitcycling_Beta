@@ -105,7 +105,7 @@ Demo sign-in for the PWA: `alex@bitcycling.app` · 2FA code `240519`.
 **2. Home**
 - BTCYC balance card + daily 100 km ring, `≈ €` equivalent
 - Stats: km today / BTCYC today / total km / QR bonus
-- Ways to earn, recent activity, community leaderboard, social feed
+- Ways to earn, recent activity, community leaderboard
 
 <p align="center">
   <img src="docs/screenshots/15-app-home.jpg" alt="Home screen — balance card, ring and stats" width="300">
@@ -188,11 +188,10 @@ Demo sign-in for the PWA: `alex@bitcycling.app` · 2FA code `240519`.
   markers, fitted to the bounds) + the summary grid. If offline or the map tiles are unavailable, an explanatory status is shown.
 
 **Social pack & gamification**
-- Feed interactions: **like** (heart icon on/off), **comment** (modal list + submit), **share**.
 - **Friends:** add a friend from the list; **invite code** (your own code is copied) — the `PEDAL5`, `BIKE26`,
   `CITY26` codes grant a **+2 BTCYC** invite bonus (once per person).
 - **Badges (11):** first pedal, 50/250/1,000 km, first/25 BTCYC, QR hunter, 7-day streak, Bike Fest, social, quester.
-- **Quests & level:** the home screen has a **quest card** — daily (ride 10 km / scan 1 QR / interact in the feed)
+- **Quests & level:** the home screen has a **quest card** — daily (ride 10 km / scan 1 QR)
   and weekly (50 km / 3 rides) quests, a progress bar and an instant BTCYC reward via **"Claim"**
   (keyed by period: daily `dayKey`, weekly Monday key → automatic refresh).
   **XP/8 levels** (Rookie → Bitcycling Ambassador): XP is derived (km + QR + ride + badge + quest),
@@ -228,7 +227,7 @@ Demo sign-in for the PWA: `alex@bitcycling.app` · 2FA code `240519`.
   emit `ico()` calls directly (quest, badge, notification, ledger, ranking, session, empty states).
 - **Backward compatibility:** notification/order data stored in `localStorage` as old emoji is
   converted to SVG via the `EMOJI_ICONS` map; unknown values are shown as-is (no crash).
-  User content (feed texts, comments) is not passed through the icon engine.
+  User-provided strings are not passed through the icon engine.
 
 **2. Speedometer while riding (SVG gauge)**
 - `0–50 km/h` arc: green `0–32`, gold `32–40`, red `40–50`; the **40 km/h limit marker** sits outside the
@@ -367,6 +366,17 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 
 ---
 
+## v5 — Social feed removed (product decision)
+
+- The **social feed** on the Home screen (like / comment / share posts) was removed: it duplicated the
+  community leaderboard and the social-media contest without strengthening the ride → earn → redeem loop.
+- Removed together with it: the `FEED` dataset, the like/comment state and seed data, the comment modal,
+  the feed render block and the **"Interact in the feed"** daily quest (the quest badge now shows `/4`).
+- The read-only panel in `web.html` was updated to match (same 4 quests, no `todaySocial` counter).
+- Unchanged: friends, invite codes, badges, notifications, streaks, the social-media contest and Bike Fest.
+
+---
+
 ## Business rules (exact match with the project file)
 
 | Rule | Implementation |
@@ -394,7 +404,7 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 - **Map:** Leaflet 1.9.4 + OpenStreetMap tiles (keyless); if the CDN cannot be loaded, the SVG route
   animation on the ride screen stays active. If the jsQR 1.4.0 library is defined, camera scanning kicks in.
 - **State:** a single object `localStorage["bitcycling.v1"]`; daily counters reset when the day changes
-  (including the transfer limit); badges, likes, comments, friends, notifications, streaks and the session list live here too.
+  (including the transfer limit); badges, friends, notifications, streaks and the session list live here too.
 - **PWA:** `manifest` + service worker (network-first on all GET requests, cached shell when offline).
 - **Ride engine:** per-second tick; speed is a random walk (11–37 km/h) with a 3.5% chance of a short over-limit spike
   (limit +2…+9 km/h);
