@@ -1145,6 +1145,69 @@ async function shareRideCard(sum) {
   }, 'image/png');
 }
 
+/* ---------- clubs & weekly tournament ---------- */
+const CLUBS = [
+  { id: 'bosphorus', name: 'Bosphorus Breakaways', city: 'Istanbul', ico: 'route', members: 214, weekly: [1820, 1610, 1440, 1310, 1180] },
+  { id: 'vondel', name: 'Vondelpark Velo', city: 'Amsterdam', ico: 'bike', members: 168, weekly: [1740, 1520, 1290, 1210, 1050] },
+  { id: 'tempelhof', name: 'Tempelhofer Tanglers', city: 'Berlin', ico: 'compass', members: 96, weekly: [1490, 1330, 1150, 980, 870] }
+];
+function myClubKm() {
+  // your km inside the weekly window (last 7 days)
+  const cut = Date.now() - 7 * 864e5;
+  return (S.rides || []).filter(r => r.ts >= cut).reduce((a, r) => a + (r.eligible || r.km), 0);
+}
+function renderClubs() {
+  const el = $('#clubList'), bd = $('#clubBoard'); if (!el) return;
+  $('#clubCount').textContent = CLUBS.length + ' clubs';
+  el.innerHTML = CLUBS.map(cl => {
+    const mine = S.clubId === cl.id;
+    const km = myClubKm();
+    const total = cl.weekly[0] + (mine ? Math.round(km * 10) : 0);
+    return `<div class="row-item club-row" data-club="${cl.id}">
+      <span class="list-ico ${mine ? 'green' : ''}">${ico(cl.ico)}</span>
+      <div class="list-body"><b>${cl.name}</b>
+        <small>${cl.city} · ${cl.members + (mine ? 1 : 0)} members · this week ${nf(total / 10, 0)} km</small></div>
+      <span class="pill ${mine ? 'pill-green' : 'pill-gray'}">${mine ? 'Joined' : 'Join'}</span>
+    </div>`;
+  }).join('');
+}
+function openClubBoard(id) {
+  const cl = CLUBS.find(c => c.id === id); if (!cl) return;
+  const mine = S.clubId === id;
+  const km = myClubKm();
+  const rows = cl.weekly.map((v, i) => ({
+    n: ['T. Yılmaz', 'M. van Dijk', 'K. Weber', 'S. Demir', 'L. Jansen'][i],
+    v, me: false
+  }));
+  if (mine) rows.push({ n: 'You', v: Math.round(km * 10), me: true });
+  rows.sort((a, b) => b.v - a.v);
+  $('#clubBoard').innerHTML = `
+    <div class="section-head" style="margin-top:6px"><h3>${cl.name} — weekly</h3>
+      <span class="badge ${rows[0].me ? 'badge-gold' : 'badge-green'}">${rows[0].me ? '🏆 You lead' : rows[0].n + ' leads'}</span></div>
+    ${rows.map((r, i) => `
+      <div class="list-row ${r.me ? 'is-me' : ''}">
+        <span class="rank ${i === 0 ? 'crown' : i < 3 ? 'top3' : ''}">${i === 0 ? '👑' : (i + 1)}</span>
+        <span class="list-body"><b>${r.n}</b><small>${nf(r.v / 10, 0)} km this week</small></span>
+        <span class="list-amt">${mine && r.me ? '<span class="pill pill-green">You</span>' : ''}</span>
+      </div>`).join('')}
+    ${mine ? '' : `<button class="btn btn-primary btn-lg" id="clubJoinBtn" style="width:100%;margin-top:12px">Join this club</button>`}`;
+  $('#clubList').hidden = true; $('#clubBoard').hidden = false; $('#clubBack').hidden = false;
+  const jb = $('#clubJoinBtn');
+  if (jb) jb.addEventListener('click', () => {
+    S.clubId = id; save();
+    notify(`You joined ${cl.name} — your km now count toward the weekly board.`, 'megaphone');
+    toast(`Joined ${cl.name} 🚴`, 'good');
+    renderClubs(); openClubBoard(id);
+  });
+}
+$('#clubList') && $('#clubList').addEventListener('click', e => {
+  const r = e.target.closest('[data-club]'); if (!r) return;
+  openClubBoard(r.dataset.club);
+});
+$('#clubBack') && $('#clubBack').addEventListener('click', () => {
+  $('#clubList').hidden = false; $('#clubBoard').hidden = true; $('#clubBack').hidden = true; renderClubs();
+});
+
 /* ---------- daily streak ---------- */
 function currentStreak() {
   const days = new Set(S.rideDays || []);
@@ -2042,7 +2105,7 @@ function renderProfile() {
 
 function renderAll() {
   if ($('#appScreen').hidden) return;
-  renderHome(); renderRide(); renderMarket(); renderEvents(); renderWallet(); renderProfile();
+  renderHome(); renderRide(); renderMarket(); renderEvents(); renderClubs(); renderWallet(); renderProfile();
   renderRideHistory(); renderQuests(); renderNotifDot(); updateSuspension();
   syncSourceUI();
   hydrateIcons();
