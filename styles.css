@@ -448,6 +448,14 @@ b,strong{font-weight:700}
 [data-theme="dark"] .ride-map{background:linear-gradient(150deg,#12211D,#162824 60%,#1A2119)}
 .map-leaflet{position:absolute;inset:0;z-index:1;background:#DCE9E3}
 .map-leaflet:empty{display:none}
+/* ---------- generic skeleton (reusable) ---------- */
+.skeleton{position:relative;overflow:hidden;background:var(--surface-2);border-radius:var(--r-md)}
+.skeleton::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+[data-theme="dark"] .skeleton::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);background-size:200% 100%}
+.skeleton-line{height:11px;border-radius:99px;margin:7px 0;background:var(--surface-3)}
+.skeleton-line.w60{width:60%} .skeleton-line.w40{width:40%} .skeleton-line.w80{width:80%}
 /* shimmer skeleton until the tiles load */
 .map-leaflet.is-loading::after,.history-map.is-loading::after{content:"";position:absolute;inset:0;z-index:500;
   background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);

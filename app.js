@@ -1115,6 +1115,17 @@ function syncSourceUI() {
     : 'Simulation speeds up time; speed values are validated in real time against the 40 km/h limit.';
 }
 
+/* fill a container with skeleton placeholder rows (async loads) */
+function skeleton(el, rows = 3) {
+  if (!el) return;
+  el.classList.add('is-loading');
+  el.innerHTML = Array.from({ length: rows }, () =>
+    `<div class="skeleton" style="height:52px;margin-bottom:10px;padding:12px">
+       <div class="skeleton-line w60"></div><div class="skeleton-line w40"></div>
+     </div>`).join('');
+}
+function unskeleton(el) { if (el) el.classList.remove('is-loading'); }
+
 /* ---------- ride summary share card (canvas) ---------- */
 async function shareRideCard(sum) {
   const W = 720, H = 960;                       // 3:4 — social-friendly
