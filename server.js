@@ -40,8 +40,10 @@ const csp = [
   "default-src 'self'",
   // app.js attaches inline onclick="" handlers in index.html -> 'unsafe-inline' required
   "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://apis.google.com",
-  // Google Fonts stylesheet + font files
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  // Leaflet ships its own stylesheet from unpkg; jsdelivr also serves one.
+  // Verified in the browser: without these, the map CSS is blocked and the
+  // Ride view renders with no map.
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net",
   "font-src 'self' https://fonts.gstatic.com data:",
   // camera selfie is a data:image; map tiles come from the CDN
   "img-src 'self' data: blob: https:",
