@@ -1074,6 +1074,77 @@ function syncSourceUI() {
     : 'Simulation speeds up time; speed values are validated in real time against the 40 km/h limit.';
 }
 
+/* ---------- ride summary share card (canvas) ---------- */
+async function shareRideCard(sum) {
+  const W = 720, H = 960;                       // 3:4 — social-friendly
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+
+  // background: emerald gradient + faint topo-ish rings
+  const g = c.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0E1B17'); g.addColorStop(.55, '#047857'); g.addColorStop(1, '#065F46');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.globalAlpha = .07; c.strokeStyle = '#fff'; c.lineWidth = 2;
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(W * .8, H * .12, 90 + i * 58, 0, Math.PI * 2); c.stroke(); }
+  c.globalAlpha = 1;
+
+  const pad = 56;
+  c.fillStyle = '#8FE3C6';
+  c.font = '700 26px Manrope, sans-serif';
+  c.fillText('BITCYCLING', pad, pad + 26);
+
+  c.fillStyle = '#fff';
+  c.font = '700 132px "Space Grotesk", Manrope, sans-serif';
+  c.fillText(nf(sum.km, 1), pad, pad + 190);
+  c.font = '500 40px Manrope, sans-serif';
+  c.fillStyle = '#BFE8D8';
+  c.fillText('km ridden', pad, pad + 244);
+
+  // stat rows
+  const stats = [
+    ['Time', fmtTime(sum.seconds)],
+    ['Avg speed', nf(sum.avg, 1) + ' km/h'],
+    ['Eligible km', nf(sum.eligible, 1)],
+    ['Earned today', S.todayEarn + ' BTCYC']
+  ];
+  let y = pad + 340;
+  c.font = '500 30px Manrope, sans-serif';
+  stats.forEach(([k, v]) => {
+    c.fillStyle = 'rgba(255,255,255,.62)'; c.fillText(k, pad, y);
+    c.fillStyle = '#fff'; c.font = '700 30px Manrope, sans-serif';
+    const w = c.measureText(v).width;
+    c.fillText(v, W - pad - w, y);
+    c.font = '500 30px Manrope, sans-serif';
+    c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(pad, y + 18); c.lineTo(W - pad, y + 18); c.stroke();
+    y += 74;
+  });
+
+  // footer
+  y += 40;
+  c.fillStyle = sum.over ? '#FCD34D' : '#8FE3C6';
+  c.font = '700 26px Manrope, sans-serif';
+  c.fillText(sum.over ? 'Over-limit segment excluded' : 'Ride. Earn. Repeat.', pad, y);
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '500 22px Manrope, sans-serif';
+  c.fillText('erdalbirinci.github.io/Bitcycling', pad, y + 40);
+
+  cv.toBlob(async blob => {
+    if (!blob) return toast('Could not build the card.', 'bad');
+    const file = new File([blob], `bitcycling-${Math.round(sum.km)}km.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'My Bitcycling ride', text: `${nf(sum.km, 1)} km — earned ${S.todayEarn} BTCYC 🚴` }); return; }
+      catch { /* user cancelled — fall through to download */ }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Summary card saved as PNG', 'good');
+  }, 'image/png');
+}
+
 /* ---------- daily streak ---------- */
 function currentStreak() {
   const days = new Set(S.rideDays || []);
@@ -1130,8 +1201,13 @@ function finishRide() {
       <div><b>${nf(Math.min(S.todayEligibleKm, DAILY_KM), 1)}</b><small>daily / 100 km</small></div>
     </div>
     ${r.over ? `<div class="balance-warn">This ride exceeded 40 km/h and the excess did not convert to BTCYC. Repeated violations suspend your account.</div>` : ''}
-    <button class="btn btn-primary btn-lg" data-modal-close style="width:100%">Great, close</button>`);
+    <div style="display:flex; gap:10px; margin-top:14px">
+      <button class="btn btn-ghost btn-lg" id="shareRideBtn" style="flex:1">Share summary</button>
+      <button class="btn btn-primary btn-lg" data-modal-close style="flex:1.4">Great, close</button>
+    </div>`);
   if (!r.over) confetti(30);
+  const sb = $('#shareRideBtn');
+  if (sb) sb.addEventListener('click', () => shareRideCard({ km, seconds: r.seconds, avg, eligible: r.eligible, over: r.over, ts: Date.now() }));
 }
 
 /* ============================================================
