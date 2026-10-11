@@ -37,6 +37,17 @@
 
   --font:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   --display:"Space Grotesk","Manrope",system-ui,sans-serif;
+  /* spacing scale (4px base) */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  /* elevation aliases */
+  --shadow-xs:0 1px 3px rgba(11,27,22,.04);
+  /* z-index scale */
+  --z-nav:40; --z-sheet:60; --z-modal:70; --z-toast:80; --z-onboard:90;
+  /* type scale */
+  --fs-xs:11px; --fs-sm:12.5px; --fs-base:14px; --fs-md:16px; --fs-lg:20px; --fs-xl:28px; --fs-2xl:40px;
+  /* motion */
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.2,.9,.25,1.15);
+  --dur-fast:.16s; --dur:.24s; --dur-slow:.42s;
 }
 
 /* ---------- DARK THEME ---------- */
@@ -745,6 +756,34 @@ body.dark .ob-dots i.on{background:var(--emerald)}
 /* ---------- Effects ---------- */
 .confetti{position:absolute;width:9px;height:14px;border-radius:2px;top:-20px;z-index:90;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(560px) rotate(720deg);opacity:0}}
+/* ---------- micro-interactions ---------- */
+/* view transition: soft fade+rise when switching tabs */
+.view{animation:viewIn var(--dur) var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* button press feedback */
+.btn{transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur) var(--ease),background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.btn:active{transform:scale(.96)}
+.btn-primary:active{box-shadow:0 2px 8px rgba(5,150,105,.3)}
+.row-btn:active,.tab:active,.pill:active,.sort-chip:active,.ob-g:active{transform:scale(.97)}
+
+/* tab bar: sliding active pill */
+.tab{transition:color var(--dur) var(--ease),transform var(--dur-fast) var(--ease)}
+.tab.is-on{color:var(--primary)}
+
+/* list rows: subtle press + enter */
+.list-row,.row-item,.history-row{transition:background var(--dur-fast) var(--ease)}
+.history-row:active,.list-row:active{background:var(--primary-tint)}
+
+/* balance chip pop on credit */
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.pop{animation:pop .5s var(--ease-spring)}
+
+/* quest/badge claim shimmer on the reward pill */
+@keyframes shine{from{background-position:-120% 0}to{background-position:220% 0}}
+.claimed-shine{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  background-size:200% 100%;animation:shine 1.1s var(--ease)}
+
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ============================================================

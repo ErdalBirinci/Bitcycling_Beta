@@ -140,6 +140,8 @@ function setNum(el, val, fmt = v => nf(v)) {
   const from = Number(el.dataset.n ?? to);
   el.dataset.n = to;
   if (Math.abs(to - from) < 0.005) { el.textContent = fmt(to); return; }
+  // pulse the element when the value rises (balance credit, km gain)
+  if (to > from) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   const t0 = performance.now(), dur = 650;
   const step = t => {
     const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
