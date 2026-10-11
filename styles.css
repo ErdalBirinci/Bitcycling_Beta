@@ -851,6 +851,16 @@ body.dark .ob-dots i.on{background:var(--emerald)}
 .funnel-n{font-family:var(--display);font-weight:800;font-size:.85rem;color:var(--ink);
   text-align:right;font-variant-numeric:tabular-nums}
 
+/* ---------- HEATMAP ---------- */
+.heat{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-top:12px}
+.heat-cell{aspect-ratio:1;border-radius:5px;background:var(--primary);display:block;
+  transition:transform var(--dur-fast) var(--ease)}
+.heat-cell:hover{transform:scale(1.22);outline:2px solid var(--ink)}
+/* leaderboard mini bar */
+.mini-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:5px;width:120px}
+.mini-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary-400),var(--primary-600));
+  transition:width .6s var(--ease)}
+
 /* ---------- CHARTS ---------- */
 .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow-s);margin-bottom:11px}
 .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}

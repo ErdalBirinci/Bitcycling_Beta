@@ -1768,10 +1768,12 @@ function renderEvents() {
   $('#qrCity').disabled = false;
 
   const { all } = rankOf();
+  const top = Math.max(1, ...all.map(r => r.km));
   $('#eventsBoard').innerHTML = all.map((r, i) => `
     <div class="list-row" ${r.me ? 'style="background:var(--primary-tint)"' : ''}>
       <span class="list-ico ${i < 3 ? 'gold' : 'green'}">${i + 1}</span>
-      <div class="list-body"><b>${r.n}${r.me ? ' (you)' : ''}</b><small>${nf(r.km, 1)} km</small></div>
+      <div class="list-body"><b>${r.n}${r.me ? ' (you)' : ''}</b><small>${nf(r.km, 1)} km</small>
+        <span class="mini-bar"><i style="width:${Math.max(4, Math.round(r.km / top * 100))}%"></i></span></div>
       <span class="list-amt ${r.me ? 'plus' : ''}">${i < 3 ? ico(i === 0 ? 'trophy' : 'medal') : ''}</span>
     </div>`).join('');
 }
@@ -2079,6 +2081,18 @@ function renderCharts() {
     <circle class="dot" cx="${pts[29][0].toFixed(1)}" cy="${pts[29][1].toFixed(1)}" r="4.5"/>`;
   const d30 = new Date(Date.now() - 29 * 864e5);
   $('#chartEarnAxis').innerHTML = `<span>${d30.getDate()}.${d30.getMonth() + 1}</span><span>today</span>`;
+
+  // monthly heatmap: 30 days as intensity cells
+  const hm = $('#chartHeat');
+  if (hm) {
+    const maxKm = Math.max(1, ...vals);
+    hm.innerHTML = vals.map((v, i) => {
+      const a = v <= 0 ? 0 : Math.min(1, 0.25 + (v / maxKm) * 0.75);
+      const dt = new Date(Date.now() - (29 - i) * 864e5);
+      const label = `${dt.getDate()}.${dt.getMonth() + 1}: ${nf(v, 2)} BTCYC`;
+      return `<i class="heat-cell" style="opacity:${a || 0.08}" title="${label}"></i>`;
+    }).join('');
+  }
 }
 function renderBadges() {
   $('#badgeGrid').innerHTML = BADGES.map(b => {
