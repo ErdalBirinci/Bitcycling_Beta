@@ -587,6 +587,7 @@
           <div class="list-card">
             <div class="row-item"><div><b>Earning notifications</b><small>Alert me when BTCYC is credited</small></div>
               <label class="switch"><input type="checkbox" id="toggleNotify" checked /><i></i></label></div>
+            <button class="row-item row-btn" id="osNotifBtn"><div><b>Browser notifications</b><small id="osNotifState">Off — get alerts even when the app is closed</small></div><span>🔔</span></button>
             <div class="row-item"><div><b>Bike speed limit</b><small>Maximum speed for BTCYC</small></div><span class="mono muted">40 km/h</span></div>
             <div class="row-item"><div><b>Language</b><small>Interface language</small></div><span class="mono muted">EN</span></div>
             <div class="row-item"><div><b>Theme</b><small>Light / dark appearance</small></div>
@@ -653,6 +654,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" onerror="window.__jsqrFailed=1"></script>
+<script src="api.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

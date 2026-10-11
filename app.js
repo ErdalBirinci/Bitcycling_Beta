@@ -224,10 +224,23 @@ function load() {
     if (st.lastTransferDay !== dayKey()) { st.lastTransferDay = dayKey(); st.transferredToday = 0; }
     if (!st.sessions) st.sessions = defaultSessions();
     if (st.violations && st.violations.length >= 3) st.suspended = true;
+    // read-through cache: merge a newer server snapshot when a backend is configured
+    if (window.API && API.enabled()) API.pull().then(srv => {
+      if (!srv) return;
+      const localRev = JSON.parse(localStorage.getItem(KEY) || '{}').rev || 0;
+      if ((srv.rev || 0) > localRev) {
+        S = Object.assign(defaults(), srv);
+        save(); renderAll();
+        toast('State synced from server', 'good');
+      }
+    }).catch(() => {});
     return st;
   } catch { return defaults(); }
 }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  if (window.API && API.enabled()) { S.rev = Date.now(); API.sync(S); }
+};
 
 /* ---------- data ---------- */
 const PRODUCTS = [
@@ -289,6 +302,26 @@ function notify(text, icon = 'bell') {
   S.notifs.unshift({ id: Date.now() + Math.random(), ts: Date.now(), text, icon, read: false });
   if (S.notifs.length > 30) S.notifs.length = 30;
   save(); renderNotifDot();
+  if (window.API) API.track('notify', { icon: icon });
+  // also surface as a real OS notification when the user has granted permission
+  if (S.settings && S.settings.osNotif !== false && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller)
+        navigator.serviceWorker.controller.showNotification('Bitcycling', { body: text, icon: 'icon.svg', badge: 'icon.svg', tag: 'bitcycling-' + icon });
+      else new Notification('Bitcycling', { body: text, icon: 'icon.svg' });
+    } catch {}
+  }
+}
+/* request OS notification permission once, from a user gesture */
+function askNotifPermission() {
+  if (!('Notification' in window)) return toast('This browser has no notification support.', 'bad');
+  if (Notification.permission === 'granted') { S.settings.osNotif = true; save(); return toast('Browser notifications are on', 'good'); }
+  if (Notification.permission === 'denied') return toast('Notifications are blocked in the browser settings.', 'bad');
+  Notification.requestPermission().then(p => {
+    S.settings.osNotif = p === 'granted';
+    save();
+    toast(p === 'granted' ? 'Browser notifications are on' : 'Notifications stay in-app only', p === 'granted' ? 'good' : 'bad');
+  }).catch(() => {});
 }
 function renderNotifDot() {
   const unread = (S.notifs || []).filter(n => !n.read).length;
@@ -426,6 +459,7 @@ function claimQuest(id) {
   if (q.prog() < q.target) return toast('Quest not completed yet.', 'bad');
   S.questsDone = S.questsDone || {};
   S.questsDone[questKey(q)] = Date.now();
+  if (window.API) API.track('quest_claim', { id: q.id, reward: q.reward });
   save();
   addBalance(q.reward, 'bonus', `Quest reward · ${q.t}`);
   confetti(22);
@@ -780,6 +814,7 @@ function startRide() {
   }
   S.rideActive = true;
   acquireWakeLock();
+  if (window.API) API.track('ride_start', { source: r.source });
   r.km = r.km || 0; r.seconds = r.seconds || 0;
   clearInterval(timer);
   timer = setInterval(tick, 1000);
@@ -991,6 +1026,7 @@ function bumpRideStreak() {
 function finishRide() {
   const r = ride();
   const km = r.km, min = r.seconds / 60;
+  if (window.API) API.track('ride_finish', { km: +km.toFixed(2), min: Math.round(min), source: r.source, violations: (S.violations || []).length });
   if (km > 0.01) {
     S.rides.unshift({
       ts: Date.now(), km: +km.toFixed(2), min: Math.round(min),
@@ -1128,6 +1164,7 @@ function grantQr(source) {
   const city = $('#qrCity') ? $('#qrCity').value : 'Istanbul';
   S.todayQr++; S.qrCount++;
   addBalance(gain, 'bonus', `QR bonus · ${city}`);
+  if (window.API) API.track('qr_scan', { city: city, gain: gain, source: source });
   confetti(24);
   notify(`+${gain} BTCYC QR bonus · ${city}`, 'qr');
   toast(`+${gain} BTCYC — ${city} QR code scanned${source === 'cam' ? ' (camera)' : ''}!`, 'good');
@@ -1225,6 +1262,13 @@ $('#toggleData').addEventListener('change', e => {
   toast(e.target.checked ? 'Data sharing enabled.' : 'Data sharing disabled.');
 });
 $('#toggleNotify').addEventListener('change', e => { S.settings.notify = e.target.checked; save(); });
+$('#osNotifBtn').addEventListener('click', () => askNotifPermission());
+function renderNotifSettings() {
+  const el = $('#osNotifState'); if (!el || !('Notification' in window)) return;
+  const p = Notification.permission;
+  el.textContent = p === 'granted' ? 'On — alerts arrive even when the app is closed'
+    : p === 'denied' ? 'Blocked in browser settings' : 'Off — get alerts even when the app is closed';
+}
 $('#profileSelfie').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -1574,6 +1618,7 @@ function sendTransfer() {
   const raw = $('#tTo').value;
   const amt = Number(String($('#tAmt').value).replace(',', '.'));
   const otp = otpValue($('#tOtp'));
+  if (window.API) API.track('transfer_send', { to: raw, amount: amt });
 
   const rec = resolveRecipient(raw);
   if (!rec) return toast('Choose a recipient or enter a wallet address.', 'bad');
@@ -1793,6 +1838,7 @@ function renderProfile() {
   $('#toggle2fa').checked = !!S.settings.twoFA;
   $('#toggleData').checked = !!S.settings.dataShare;
   $('#toggleNotify').checked = !!S.settings.notify;
+  renderNotifSettings();
 
   const v = S.violations.length;
   $('#violationText').textContent = v ? `${v} records · latest ${ago(S.violations[0].ts)} (${S.violations[0].speed} km/h)` : 'No violations — clean';
