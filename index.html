@@ -617,7 +617,7 @@
             <button class="row-item row-btn" id="osNotifBtn"><div><b>Browser notifications</b><small id="osNotifState">Off — get alerts even when the app is closed</small></div><span>🔔</span></button>
             <div class="row-item"><div><b>Daily goal</b><small>Your personal target (limit stays 100 km)</small></div><span class="mono muted" id="dailyGoalVal">25 km</span></div>
             <div class="row-item"><div><b>Bike speed limit</b><small>Maximum speed for BTCYC</small></div><span class="mono muted">40 km/h</span></div>
-            <div class="row-item"><div><b>Language</b><small>Interface language</small></div><span class="mono muted">EN</span></div>
+            <button class="row-item row-btn" id="langRow"><div><b>Language</b><small>Interface language</small></div><span class="mono muted" id="langVal">EN</span></button>
             <div class="row-item"><div><b>Theme</b><small>Light / dark appearance</small></div>
               <div class="seg seg-mini" id="themeSeg">
                 <button data-theme-set="light">Light</button>
@@ -702,6 +702,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.__leafletFailed=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" onerror="window.__jsqrFailed=1"></script>
 <script src="api.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

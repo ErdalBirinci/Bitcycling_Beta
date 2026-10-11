@@ -1479,6 +1479,7 @@ $('#toggleData').addEventListener('change', e => {
 });
 $('#toggleNotify').addEventListener('change', e => { S.settings.notify = e.target.checked; save(); });
 $('#osNotifBtn').addEventListener('click', () => askNotifPermission());
+$('#langRow').addEventListener('click', () => setLang(getLang() === 'en' ? 'tr' : 'en'));
 function renderNotifSettings() {
   const el = $('#osNotifState'); if (!el || !('Notification' in window)) return;
   const p = Notification.permission;
@@ -2106,6 +2107,7 @@ function renderProfile() {
 function renderAll() {
   if ($('#appScreen').hidden) return;
   renderHome(); renderRide(); renderMarket(); renderEvents(); renderClubs(); renderWallet(); renderProfile();
+if (window.tDOM && getLang() !== 'en') tDOM();
   renderRideHistory(); renderQuests(); renderNotifDot(); updateSuspension();
   syncSourceUI();
   hydrateIcons();
@@ -2121,6 +2123,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 /* ---------- startup ---------- */
 applyTheme();
+if (window.setLang) setLang(localStorage.getItem('bitcycling.lang') || 'en');
 buildGauge();
 hydrateIcons();
 $('#views').addEventListener('scroll', () => {
