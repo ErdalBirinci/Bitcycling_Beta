@@ -323,6 +323,40 @@ $('#installNo') && $('#installNo').addEventListener('click', () => {
   S.installDismissed = true; save();
 });
 
+/* ---------- local analytics (acquisition funnel) ---------- */
+const AKEY = 'bitcycling.analytics.v1';
+function trackFunnel(name, payload) {
+  try {
+    const a = JSON.parse(localStorage.getItem(AKEY)) || {};
+    a[name] = a[name] || { n: 0, last: 0 };
+    a[name].n++; a[name].last = Date.now();
+    localStorage.setItem(AKEY, JSON.stringify(a));
+  } catch {}
+  if (window.API && API.enabled()) API.track(name, payload || {});
+}
+function funnelSnapshot() { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch { return {}; } }
+/* the acquisition funnel an investor cares about */
+const FUNNEL_STEPS = [
+  ['signup', 'Signed up'], ['login', 'Logged in'],
+  ['ride_start', 'Started a ride'], ['ride_finish', 'Finished a ride'],
+  ['qr_scan', 'Scanned a QR'], ['quest_claim', 'Claimed a quest'],
+  ['redeem', 'Redeemed in market'], ['transfer_send', 'Sent a transfer']
+];
+function renderFunnel() {
+  const el = $('#funnelBars'); if (!el) return;
+  const a = funnelSnapshot();
+  const top = Math.max(1, ...FUNNEL_STEPS.map(([k]) => (a[k] || {}).n || 0));
+  el.innerHTML = FUNNEL_STEPS.map(([k, label]) => {
+    const n = (a[k] || {}).n || 0;
+    const pct = Math.round(n / top * 100);
+    return `<div class="funnel-row">
+      <span class="funnel-label">${label}</span>
+      <span class="funnel-track"><span class="funnel-fill" style="width:${n ? Math.max(6, pct) : 0}%"></span></span>
+      <span class="funnel-n">${n}</span>
+    </div>`;
+  }).join('');
+}
+
 /* ---------- onboarding (first run only) ---------- */
 const OB_STEPS = [
   { ic: '🚴', t: 'Welcome to Bitcycling', p: 'Ride a bike, earn BTCYC, spend them on real rewards. Every 20 km is worth 1 BTCYC.' },
@@ -370,6 +404,7 @@ function notify(text, icon = 'bell') {
   if (S.notifs.length > 30) S.notifs.length = 30;
   save(); renderNotifDot();
   if (window.API) API.track('notify', { icon: icon });
+  trackFunnel('notify', { icon });
   // also surface as a real OS notification when the user has granted permission
   if (S.settings && S.settings.osNotif !== false && 'Notification' in window && Notification.permission === 'granted') {
     try {
@@ -527,6 +562,7 @@ function claimQuest(id) {
   S.questsDone = S.questsDone || {};
   S.questsDone[questKey(q)] = Date.now();
   if (window.API) API.track('quest_claim', { id: q.id, reward: q.reward });
+  trackFunnel('quest_claim', { id: q.id, reward: q.reward });
   save();
   addBalance(q.reward, 'bonus', `Quest reward · ${q.t}`);
   confetti(22);
@@ -670,6 +706,7 @@ $('#signupNext').addEventListener('click', () => {
   S = Object.assign(defaults(), { user: S.user, lastDay: dayKey() });
   S.settings.twoFA = true;
   save();
+  trackFunnel('signup', {});
   confetti(40);
   toast('Welcome! Access unlocked — 1 BTCYC sign-up gift credited.', 'good');
   addBalance(1, 'bonus', 'Sign-up gift');
@@ -689,6 +726,7 @@ function enterApp() {
   $('#authScreen').style.display = 'none';
   $('#appScreen').hidden = false;
   applyTheme();
+  trackFunnel('login', {});
   nav('home');
   if (!S.onboarded) setTimeout(showOnboarding, 600);
 }
@@ -883,6 +921,7 @@ function startRide() {
   S.rideActive = true;
   acquireWakeLock();
   if (window.API) API.track('ride_start', { source: r.source });
+  trackFunnel('ride_start', { source: r.source });
   r.km = r.km || 0; r.seconds = r.seconds || 0;
   clearInterval(timer);
   timer = setInterval(tick, 1000);
@@ -1229,6 +1268,7 @@ function finishRide() {
   const r = ride();
   const km = r.km, min = r.seconds / 60;
   if (window.API) API.track('ride_finish', { km: +km.toFixed(2), min: Math.round(min), source: r.source, violations: (S.violations || []).length });
+  trackFunnel('ride_finish', { km: +km.toFixed(2), min: Math.round(min), source: r.source, violations: (S.violations || []).length });
   if (km > 0.01) {
     S.rides.unshift({
       ts: Date.now(), km: +km.toFixed(2), min: Math.round(min),
@@ -1355,6 +1395,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-trade]'); if (!b) return;
   const p = PRODUCTS.find(x => x.id === b.dataset.trade); if (!p) return;
   if (S.balance < p.btc) return toast('Insufficient balance.', 'bad');
+  trackFunnel('redeem', { product: p.name, btc: p.btc });
   addBalance(-p.btc, 'spend', `Trade · ${p.name}`);
   const id = 'BC-' + Math.floor(1000 + Math.random() * 8999);
   S.orders.unshift({ id, name: p.name, store: p.store, btc: p.btc, icon: p.icon, status: 'Preparing', ts: Date.now() });
@@ -1381,6 +1422,7 @@ function grantQr(source) {
   S.todayQr++; S.qrCount++;
   addBalance(gain, 'bonus', `QR bonus · ${city}`);
   if (window.API) API.track('qr_scan', { city: city, gain: gain, source: source });
+  trackFunnel('qr_scan', { city: city, gain: gain, source: source });
   confetti(24);
   notify(`+${gain} BTCYC QR bonus · ${city}`, 'qr');
   toast(`+${gain} BTCYC — ${city} QR code scanned${source === 'cam' ? ' (camera)' : ''}!`, 'good');
@@ -1864,6 +1906,7 @@ function sendTransfer() {
   const amt = Number(String($('#tAmt').value).replace(',', '.'));
   const otp = otpValue($('#tOtp'));
   if (window.API) API.track('transfer_send', { to: raw, amount: amt });
+  trackFunnel('transfer_send', { to: raw, amount: amt });
 
   const rec = resolveRecipient(raw);
   if (!rec) return toast('Choose a recipient or enter a wallet address.', 'bad');
@@ -2107,7 +2150,7 @@ function renderProfile() {
 function renderAll() {
   if ($('#appScreen').hidden) return;
   renderHome(); renderRide(); renderMarket(); renderEvents(); renderClubs(); renderWallet(); renderProfile();
-  renderRideHistory(); renderQuests(); renderNotifDot(); updateSuspension();
+  renderRideHistory(); renderQuests(); renderNotifDot(); updateSuspension(); renderFunnel();
   syncSourceUI();
   hydrateIcons();
   if (window.tDOM && getLang() !== 'en') tDOM();
