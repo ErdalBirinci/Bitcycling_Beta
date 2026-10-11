@@ -752,8 +752,22 @@ function simPoint(r, km) {
 /* ============================================================
    RIDE ENGINE
    ============================================================ */
-let timer = null, watchId = null, speedTarget = 18, overTicks = 0;
+let timer = null, watchId = null, speedTarget = 18, overTicks = 0, rideLock = null;
 const ride = () => S.ride;
+
+/* keep the screen awake while riding (Web Wake Lock — GPS rides die in a pocket otherwise) */
+async function acquireWakeLock() {
+  if (!('wakeLock' in navigator) || rideLock) return;
+  try { rideLock = await navigator.wakeLock.request('screen'); } catch {}
+}
+function releaseWakeLock() {
+  try { rideLock && rideLock.release(); } catch {}
+  rideLock = null;
+}
+// re-acquire after tab/background returns (the lock is released by the OS)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && S.rideActive) acquireWakeLock();
+});
 
 function startRide() {
   const r = ride();
@@ -765,6 +779,7 @@ function startRide() {
     watchId = 'pending';
   }
   S.rideActive = true;
+  acquireWakeLock();
   r.km = r.km || 0; r.seconds = r.seconds || 0;
   clearInterval(timer);
   timer = setInterval(tick, 1000);
@@ -777,6 +792,7 @@ function pauseRide() {
   clearInterval(timer); timer = null;
   if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
+  releaseWakeLock();
   $('#rideToggle').textContent = 'Resume ride';
   $('#rideStatusPill').textContent = 'Paused';
   save();
@@ -787,6 +803,7 @@ function stopRide(confirm = true) {
   clearInterval(timer); timer = null;
   if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
+  releaseWakeLock();
   $('#rideToggle').textContent = r.km > 0 ? 'Start new ride' : 'Start ride';
   $('#rideStatusPill').textContent = 'Ready';
   save();
@@ -795,15 +812,42 @@ function stopRide(confirm = true) {
 function onGps(pos) {
   const r = ride();
   const c = pos.coords;
-  const spd = (c.speed != null && c.speed >= 0) ? c.speed * 3.6 : Math.min(LIMIT_SPEED - 2, 16);
-  r.gpsSpeed = spd;
-  if (r.lastLat != null) {
-    const d = haversine(r.lastLat, r.lastLon, c.latitude, c.longitude);
-    if (d < 0.6) accumulate(d, spd, 1);
+  const now = Date.now();
+
+  // poor accuracy (tunnel / city canyon) -> discard the fix instead of
+  // feeding garbage distance into the ledger
+  if (c.accuracy != null && c.accuracy > 60) {
+    $('#gpsPill').textContent = `● weak signal ±${Math.round(c.accuracy)} m`;
+    return;
   }
+
+  let d = 0;
+  const dt = r.lastFixTs ? (now - r.lastFixTs) / 1000 : 0;
+  if (r.lastLat != null && dt > 0) {
+    d = haversine(r.lastLat, r.lastLon, c.latitude, c.longitude);           // km
+    const implied = d / (dt / 3600);                                        // km/h
+    if (implied > 140 && d > 0.05) {                                        // impossible jump = GPS noise
+      r.lastLat = c.latitude; r.lastLon = c.longitude; r.lastFixTs = now;
+      $('#gpsPill').textContent = '● GPS filtering noise';
+      return;
+    }
+  }
+
+  // speed: device-reported when available, otherwise derived from the
+  // actual movement between the last two fixes (never a made-up constant)
+  let spd;
+  if (c.speed != null && c.speed >= 0) spd = c.speed * 3.6;
+  else if (d > 0.002 && dt > 0) spd = d / (dt / 3600);
+  else spd = r.gpsSpeed || 0;
+  r.gpsSpeed = spd;
+
+  if (d > 0.0005 && dt > 0.4) accumulate(Math.min(d, 0.6), spd, dt);        // ≥0.5 m per fix
+
   r.lastLat = c.latitude; r.lastLon = c.longitude;
+  r.lastFixTs = now;
+  r.gpsAcc = c.accuracy;
   pushPoint(c.latitude, c.longitude);
-  $('#gpsPill').textContent = '● GPS active';
+  $('#gpsPill').textContent = `● GPS live · ±${Math.round(c.accuracy || 0)} m`;
 }
 function onGpsErr() {
   if (watchId === 'pending') {
@@ -823,8 +867,12 @@ function haversine(lat1, lon1, lat2, lon2) {
 
 function tick() {
   const r = ride();
-  if (r.source === 'gps') {           // real-time clock flow
-    r.seconds += 1;
+  if (r.source === 'gps') {
+    // time is credited from real fix deltas inside accumulate(); the clock
+    // only advances here while no fix has arrived yet (signal lost / startup)
+    if (!r.lastFixTs || Date.now() - r.lastFixTs > 2500) r.seconds += 1;
+    if (S.rideActive && r.lastFixTs && Date.now() - r.lastFixTs > 8000)
+      $('#gpsPill').textContent = '● GPS signal lost — searching';
     renderRide();
     return;
   }
@@ -958,6 +1006,7 @@ function finishRide() {
   clearInterval(timer); timer = null;
   if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
+  releaseWakeLock();
   $('#rideToggle').textContent = 'Start ride';
   $('#rideFinish').disabled = true;
   $('#rideStatusPill').textContent = 'Completed';
