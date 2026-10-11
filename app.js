@@ -32,6 +32,17 @@ const ago = ts => {
 };
 const initials = (a = '', b = '') => ((a[0] || 'B') + (b[0] || '')).toUpperCase();
 
+/* ---------- HTML escaping ----------
+   app.js builds markup with innerHTML everywhere, so every value that can
+   reach a template from outside (form fields, server state, storage) goes
+   through esc() before interpolation. Never drop this on a new sink. */
+const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' };
+const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ESC_MAP[c]);
+/* only ever allow data:image URLs through, so a selfie cannot become javascript: or an attribute break-out */
+const safeUrl = s => /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(String(s || '')) ? String(s) : '';
+/* escape a value that is meant to be used inside an attribute */
+const escAttr = s => safeUrl(s) ? safeUrl(s) : esc(s);
+
 /* ---------- SVG icon set (Lucide-style, 24×24, stroke) ---------- */
 const ICONS = {
   power: '<path d="M12 3v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
@@ -676,7 +687,7 @@ function readSelfie(file, preview) {
   const r = new FileReader();
   r.onload = () => {
     selfieData = r.result;
-    preview.innerHTML = `<img src="${selfieData}" alt="Selfie" />`;
+    preview.innerHTML = `<img src="${escAttr(selfieData)}" alt="Selfie" />`;
   };
   r.readAsDataURL(file);
 }
@@ -1486,7 +1497,7 @@ async function startCam() {
     else $('#camHint').textContent = 'QR engine failed to load · use simulation';
   } catch (err) {
     const e = $('#camErr');
-    if (e) e.innerHTML = `<div class="cam-fail">Could not open the camera (${err && err.name ? err.name : 'no permission'}). Grant camera permission and try again, or use simulation.</div>`;
+    if (e) e.innerHTML = `<div class="cam-fail">Could not open the camera (${esc(err && err.name ? err.name : 'no permission')}). Grant camera permission and try again, or use simulation.</div>`;
     const h = $('#camHint'); if (h) h.textContent = 'Camera unavailable';
   }
 }
@@ -1593,7 +1604,7 @@ function renderHome() {
   $('#streakChip').style.display = streak > 0 ? '' : 'none';
   $('#streakNum').textContent = streak;
 
-  const av = u.selfie ? `<img src="${u.selfie}" alt="" />` : initials(u.name, u.surname);
+  const av = u.selfie ? `<img src="${escAttr(u.selfie)}" alt="" />` : initials(u.name, u.surname);
   $('#homeAvatar').innerHTML = av;
   setNum($('#chipBalance'), S.balance);
   setNum($('#heroBalance'), S.balance);
@@ -1634,7 +1645,7 @@ function ledgerRow(l) {
   return `
     <div class="list-row">
       <span class="list-ico ${ic[1]}">${ico(ic[0])}</span>
-      <div class="list-body"><b>${l.note}</b><small>${ago(l.ts)}${l.trx ? ' · ' + l.trx : ''}</small></div>
+      <div class="list-body"><b>${esc(l.note)}</b><small>${ago(l.ts)}${l.trx ? ' · ' + esc(l.trx) : ''}</small></div>
       <span class="list-amt ${l.amount > 0 ? 'plus' : 'minus'}">${sign}${nf(l.amount)}</span>
     </div>`;
 }
@@ -1929,7 +1940,7 @@ function sendTransfer() {
   if (!rec) return toast('Choose a recipient or enter a wallet address.', 'bad');
   if (rec.self) return toast('You cannot send a transfer to your own wallet.', 'bad');
   if (rec.notFound) {
-    $('#tNoMatch').innerHTML = `<div class="no-contact">“${raw.trim()}” wallet not found. Pick a recipient from your contacts.</div>`;
+    $('#tNoMatch').innerHTML = `<div class="no-contact">${ico('search')} “${esc(raw.trim())}” wallet not found. Pick a recipient from your contacts.</div>`;
     return toast('Recipient not found.', 'bad');
   }
   if (!amt || amt <= 0) return toast('Enter a valid amount.', 'bad');
@@ -2146,7 +2157,7 @@ function renderFriends() {
 
 function renderProfile() {
   const u = S.user || {};
-  $('#profileAvatar').innerHTML = u.selfie ? `<img src="${u.selfie}" alt="" />` : initials(u.name, u.surname);
+  $('#profileAvatar').innerHTML = u.selfie ? `<img src="${escAttr(u.selfie)}" alt="" />` : initials(u.name, u.surname);
   $('#profileName').textContent = [u.name, u.surname].filter(Boolean).join(' ') || 'Bitcycling User';
   $('#profileEmail').textContent = u.email || '—';
   $('#profilePhone').textContent = u.phone || '—';

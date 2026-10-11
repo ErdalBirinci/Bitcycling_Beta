@@ -549,7 +549,7 @@ function renderPhoneMock() {
   const chip = $('.pm-streak');
   chip.style.display = streak > 0 ? '' : 'none';
   $('#pmStreak').textContent = streak;
-  $('#pmAvatar').innerHTML = u.selfie ? `<img src="${u.selfie}" alt="" />` : esc(initials(u.name, u.surname));
+  $('#pmAvatar').innerHTML = u.selfie ? `<img src="${/^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(u.selfie) ? u.selfie : ''}" alt="" />` : esc(initials(u.name, u.surname));
   $('#pmChipBal').textContent = nf(S.balance);
   $('#pmBalance').textContent = nf(S.balance);
   $('#pmFiat').textContent = `≈ ${money(S.balance)} in value`;
