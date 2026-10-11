@@ -2107,11 +2107,12 @@ function renderProfile() {
 function renderAll() {
   if ($('#appScreen').hidden) return;
   renderHome(); renderRide(); renderMarket(); renderEvents(); renderClubs(); renderWallet(); renderProfile();
-if (window.tDOM && getLang() !== 'en') tDOM();
   renderRideHistory(); renderQuests(); renderNotifDot(); updateSuspension();
   syncSourceUI();
   hydrateIcons();
+  if (window.tDOM && getLang() !== 'en') tDOM();
 }
+window.onLangChange = () => renderAll();
 
 /* ---------- periodic update ---------- */
 setInterval(() => { if (!$('#appScreen').hidden) renderAll(); }, 60000);

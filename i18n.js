@@ -87,28 +87,39 @@ function t(src) {
 /* translate an interpolated sentence: t2('Quest reward', ' · ' + name) */
 function t2(src, suffix) { return t(src) + (suffix || ''); }
 
-/* walk text nodes + common attributes and swap in translations */
+/* remember the authored (English) source so switching back is lossless */
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+const ORIG = new WeakMap();       // text nodes -> authored text
+let ATTR_EDITS = [];              // [el, attr, value] for attributes
 function tDOM(root) {
-  if (LANG === 'en') return;
   const scope = root || document;
+  if (LANG === 'en') { restoreDOM(scope); return; }
+  const d = window.I18N[LANG] || {};
   const walk = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
-  const texts = [];
   while (walk.nextNode()) {
     const n = walk.currentNode;
-    // only translate nodes whose whole meaningful content is a known phrase
     const s = n.nodeValue;
     if (!s || !s.trim()) continue;
     const key = s.trim();
-    const d = window.I18N[LANG] || {};
-    if (d[key] !== undefined) n.nodeValue = s.replace(key, d[key]);
+    if (d[key] === undefined) continue;
+    if (!ORIG.has(n)) ORIG.set(n, s);          // store authored text once
+    n.nodeValue = s.replace(key, d[key]);
   }
-  const els = scope.querySelectorAll ? scope.querySelectorAll('[data-i18n-attr],input,textarea,img,button,a,span,small,b') : [];
-  const d = window.I18N[LANG] || {};
+  const els = scope.querySelectorAll ? scope.querySelectorAll('input,textarea,img,button,a,span,small,b') : [];
   els.forEach(el => ATTRS.forEach(a => {
     const v = el.getAttribute && el.getAttribute(a);
-    if (v && d[v.trim()] !== undefined) el.setAttribute(a, d[v.trim()]);
+    if (v && d[v.trim()] !== undefined) { ATTR_EDITS.push([el, a, v]); el.setAttribute(a, d[v.trim()]); }
   }));
+}
+/* restore authored English (used when switching back to EN) */
+function restoreDOM(scope) {
+  const walk = document.createTreeWalker(scope || document, NodeFilter.SHOW_TEXT, null);
+  while (walk.nextNode()) {
+    const n = walk.currentNode;
+    if (ORIG.has(n)) { n.nodeValue = ORIG.get(n); ORIG.delete(n); }
+  }
+  ATTR_EDITS.forEach(([el, a, v]) => { try { el.setAttribute(a, v); } catch {} });
+  ATTR_EDITS = [];
 }
 
 function setLang(code) {
@@ -116,7 +127,8 @@ function setLang(code) {
   localStorage.setItem('bitcycling.lang', LANG);
   document.documentElement.lang = LANG;
   if (window.S && S.settings) { S.settings.lang = LANG; if (window.save) save(); }
-  renderAll && renderAll();
+  // app.js registers a re-render hook so i18n.js stays decoupled
+  if (typeof window.onLangChange === 'function') { try { window.onLangChange(); } catch {} }
   tDOM();
   // reflect in the settings row
   const el = document.getElementById('langVal');
