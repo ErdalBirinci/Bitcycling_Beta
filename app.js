@@ -34,6 +34,7 @@ const initials = (a = '', b = '') => ((a[0] || 'B') + (b[0] || '')).toUpperCase(
 
 /* ---------- SVG icon set (Lucide-style, 24×24, stroke) ---------- */
 const ICONS = {
+  power: '<path d="M12 3v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
   bike: '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
@@ -311,7 +312,7 @@ window.addEventListener('beforeinstallprompt', e => {
 window.addEventListener('appinstalled', () => {
   deferredInstall = null;
   const c = $('#installCard'); if (c) c.hidden = true;
-  notify('Bitcycling installed — ride safe 🚴', 'sparkle');
+  notify('Bitcycling installed — ride safe', 'sparkle');
 });
 $('#installGo') && $('#installGo').addEventListener('click', async () => {
   if (!deferredInstall) return;
@@ -361,10 +362,10 @@ function renderFunnel() {
 
 /* ---------- onboarding (first run only) ---------- */
 const OB_STEPS = [
-  { ic: '🚴', t: 'Welcome to Bitcycling', p: 'Ride a bike, earn BTCYC, spend them on real rewards. Every 20 km is worth 1 BTCYC.' },
-  { ic: '🎯', t: 'Set a daily goal', p: 'The daily earning limit is 100 km. Pick a target that keeps you moving — you can change it later.', goal: true },
-  { ic: '🛡', t: 'Fair play is automatic', p: 'GPS verifies your ride and a 40 km/h speed cap protects the reward pool. Faster than that counts as a violation.' },
-  { ic: '🔔', t: 'Never miss a reward', p: 'Get a nudge when a quest is ready to claim and when Bike Fest opens. You are in control of every alert.' }
+  { ic: 'bike', t: 'Welcome to Bitcycling', p: 'Ride a bike, earn BTCYC, spend them on real rewards. Every 20 km is worth 1 BTCYC.' },
+  { ic: 'target', t: 'Set a daily goal', p: 'The daily earning limit is 100 km. Pick a target that keeps you moving — you can change it later.', goal: true },
+  { ic: 'shield', t: 'Fair play is automatic', p: 'GPS verifies your ride and a 40 km/h speed cap protects the reward pool. Faster than that counts as a violation.' },
+  { ic: 'bell', t: 'Never miss a reward', p: 'Get a nudge when a quest is ready to claim and when Bike Fest opens. You are in control of every alert.' }
 ];
 let obIndex = 0;
 function showOnboarding() {
@@ -385,7 +386,8 @@ function showOnboarding() {
 }
 function paintOnboarding() {
   const s = OB_STEPS[obIndex];
-  $('#obIc').textContent = s.ic; $('#obTitle').textContent = s.t; $('#obText').textContent = s.p;
+  $('#obIc').innerHTML = ico(s.ic);
+  $('#obTitle').textContent = s.t; $('#obText').textContent = s.p;
   $('#obGoal').hidden = !s.goal;
   $('#obDots').innerHTML = OB_STEPS.map((_, i) => `<i class="${i === obIndex ? 'on' : ''}"></i>`).join('');
 }
@@ -396,7 +398,7 @@ function finishOnboarding() {
   save();
   $('#onboarding').hidden = true;
   renderAll();
-  toast('All set — ride safe 🚴', 'good');
+  toast('All set — ride safe', 'good');
 }
 function tryNotif() { if ('Notification' in window && Notification.permission === 'default') askNotifPermission(); }
 
@@ -1238,7 +1240,7 @@ function openClubBoard(id) {
       <span class="badge ${rows[0].me ? 'badge-gold' : 'badge-green'}">${rows[0].me ? '🏆 You lead' : rows[0].n + ' leads'}</span></div>
     ${rows.map((r, i) => `
       <div class="list-row ${r.me ? 'is-me' : ''}">
-        <span class="rank ${i === 0 ? 'crown' : i < 3 ? 'top3' : ''}">${i === 0 ? '👑' : (i + 1)}</span>
+        <span class="rank ${i === 0 ? 'crown' : i < 3 ? 'top3' : ''}">${i === 0 ? ico('crown') : (i + 1)}</span>
         <span class="list-body"><b>${r.n}</b><small>${nf(r.v / 10, 0)} km this week</small></span>
         <span class="list-amt">${mine && r.me ? '<span class="pill pill-green">You</span>' : ''}</span>
       </div>`).join('')}
@@ -1248,7 +1250,7 @@ function openClubBoard(id) {
   if (jb) jb.addEventListener('click', () => {
     S.clubId = id; save();
     notify(`You joined ${cl.name} — your km now count toward the weekly board.`, 'megaphone');
-    toast(`Joined ${cl.name} 🚴`, 'good');
+    toast(`Joined ${cl.name}`, 'good');
     renderClubs(); openClubBoard(id);
   });
 }
