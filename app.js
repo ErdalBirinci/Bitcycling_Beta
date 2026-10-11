@@ -192,12 +192,12 @@ function ensureWallet() {
 
 /* sample wallets in the address book (demo data) */
 const CONTACTS = [
-  { name: 'Ella Kara',     handle: '@ellak',  id: 'BCYC-7A21-9F04', c: '#059669' },
-  { name: 'Max Reed',    handle: '@maxr', id: 'BCYC-3C88-1B57', c: '#2563EB' },
-  { name: 'Sara Demir',   handle: '@sarad', id: 'BCYC-9E40-6D12', c: '#DB2777' },
-  { name: 'Chris West',    handle: '@chrisw',  id: 'BCYC-5B73-4A29', c: '#D97706' },
-  { name: 'Zoe Arda',   handle: '@zoea',id: 'BCYC-2D96-8C31', c: '#7C3AED' },
-  { name: 'Kevin Grant',  handle: '@keving', id: 'BCYC-6F15-7E64', c: '#0891B2' }
+  { name: 'Ella Kara',   handle: '@ellak',  id: 'BCYC-7A21-9F04', c: '#047857' }, /* white initials: AA */
+  { name: 'Max Reed',    handle: '@maxr',   id: 'BCYC-3C88-1B57', c: '#2563EB' },
+  { name: 'Sara Demir',  handle: '@sarad',  id: 'BCYC-9E40-6D12', c: '#DB2777' },
+  { name: 'Chris West',  handle: '@chrisw', id: 'BCYC-5B73-4A29', c: '#B45309' },
+  { name: 'Zoe Arda',    handle: '@zoea',   id: 'BCYC-2D96-8C31', c: '#7C3AED' },
+  { name: 'Kevin Grant', handle: '@keving', id: 'BCYC-6F15-7E64', c: '#0E7490' }
 ];
 const contactByName = n => CONTACTS.find(c => c.name === n);
 

@@ -8,7 +8,7 @@
   --surface-2:#F7FAF9;
   --text:#0B1B16;
   --text-soft:#31423C;
-  --muted:#6B7F78;
+  --muted:#62736C;          /* 5.01:1 on --surface (WCAG AA 4.5:1) */
   --line:rgba(11,27,22,.09);
   --line-strong:rgba(11,27,22,.5);
   --track:rgba(11,27,22,.08);
