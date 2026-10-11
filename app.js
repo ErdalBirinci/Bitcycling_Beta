@@ -155,7 +155,7 @@ const emptyIll = (e, t, h) => `<div class="empty-ill"><span>${ico(e)}</span><b>$
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  user: null,
+  user: null, onboarded: false, dailyGoal: 25, installDismissed: false,
   balance: 0, earned: 0, spent: 0,
   todayKm: 0, todayEligibleKm: 0, creditedToday: 0, todayEarn: 0, todayQr: 0,
   totalKm: 0, totalMinutes: 0, qrCount: 0,
@@ -296,6 +296,73 @@ function confetti(n = 26) {
     setTimeout(() => c.remove(), 3400);
   }
 }
+
+/* ---------- PWA install prompt ---------- */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();                        // suppress the browser's own bar
+  deferredInstall = e;
+  if (S.onboarded && !S.installDismissed) {
+    const c = $('#installCard'); if (c) c.hidden = false;
+  }
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  const c = $('#installCard'); if (c) c.hidden = true;
+  notify('Bitcycling installed — ride safe 🚴', 'sparkle');
+});
+$('#installGo') && $('#installGo').addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch {}
+  deferredInstall = null;
+  $('#installCard').hidden = true;
+});
+$('#installNo') && $('#installNo').addEventListener('click', () => {
+  $('#installCard').hidden = true;
+  S.installDismissed = true; save();
+});
+
+/* ---------- onboarding (first run only) ---------- */
+const OB_STEPS = [
+  { ic: '🚴', t: 'Welcome to Bitcycling', p: 'Ride a bike, earn BTCYC, spend them on real rewards. Every 20 km is worth 1 BTCYC.' },
+  { ic: '🎯', t: 'Set a daily goal', p: 'The daily earning limit is 100 km. Pick a target that keeps you moving — you can change it later.', goal: true },
+  { ic: '🛡', t: 'Fair play is automatic', p: 'GPS verifies your ride and a 40 km/h speed cap protects the reward pool. Faster than that counts as a violation.' },
+  { ic: '🔔', t: 'Never miss a reward', p: 'Get a nudge when a quest is ready to claim and when Bike Fest opens. You are in control of every alert.' }
+];
+let obIndex = 0;
+function showOnboarding() {
+  obIndex = 0;
+  const ob = $('#onboarding'); if (!ob) return;
+  ob.hidden = false;
+  paintOnboarding();
+  $('#obNext').onclick = () => {
+    if (obIndex >= OB_STEPS.length - 1) return finishOnboarding();
+    obIndex++; paintOnboarding();
+    if (obIndex === OB_STEPS.length - 1) tryNotif();
+  };
+  $('#obSkip').onclick = finishOnboarding;
+  $('#obGoal').onclick = e => {
+    const b = e.target.closest('[data-goal]'); if (!b) return;
+    $('#obGoal').querySelectorAll('.ob-g').forEach(x => x.classList.toggle('on', x === b));
+  };
+}
+function paintOnboarding() {
+  const s = OB_STEPS[obIndex];
+  $('#obIc').textContent = s.ic; $('#obTitle').textContent = s.t; $('#obText').textContent = s.p;
+  $('#obGoal').hidden = !s.goal;
+  $('#obDots').innerHTML = OB_STEPS.map((_, i) => `<i class="${i === obIndex ? 'on' : ''}"></i>`).join('');
+}
+function finishOnboarding() {
+  const sel = $('#obGoal').querySelector('.ob-g.on');
+  if (sel) S.dailyGoal = Number(sel.dataset.goal);
+  S.onboarded = true;
+  save();
+  $('#onboarding').hidden = true;
+  renderAll();
+  toast('All set — ride safe 🚴', 'good');
+}
+function tryNotif() { if ('Notification' in window && Notification.permission === 'default') askNotifPermission(); }
 
 /* ---------- notification center ---------- */
 function notify(text, icon = 'bell') {
@@ -623,6 +690,7 @@ function enterApp() {
   $('#appScreen').hidden = false;
   applyTheme();
   nav('home');
+  if (!S.onboarded) setTimeout(showOnboarding, 600);
 }
 function logout() {
   stopRide(false);
@@ -1268,7 +1336,15 @@ function renderNotifSettings() {
   const p = Notification.permission;
   el.textContent = p === 'granted' ? 'On — alerts arrive even when the app is closed'
     : p === 'denied' ? 'Blocked in browser settings' : 'Off — get alerts even when the app is closed';
+  const g = $('#dailyGoalVal'); if (g) g.textContent = (S.dailyGoal || 25) + ' km';
 }
+/* rotate the daily goal: 10 → 25 → 50 → 10 → … */
+$('#dailyGoalVal') && $('#dailyGoalVal').closest('.row-item').addEventListener('click', () => {
+  const opts = [10, 25, 50];
+  S.dailyGoal = opts[(opts.indexOf(S.dailyGoal || 25) + 1) % opts.length];
+  save(); renderNotifSettings(); renderHome();
+  toast(`Daily goal set to ${S.dailyGoal} km`, 'good');
+});
 $('#profileSelfie').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -1317,9 +1393,11 @@ function renderHome() {
   setNum($('#heroBalance'), S.balance);
   $('#heroFiat').textContent = `≈ ${money(S.balance)} in value`;
 
-  const prog = Math.min(S.todayKm, DAILY_KM) / DAILY_KM;
+  const goal = S.dailyGoal > 0 ? S.dailyGoal : DAILY_KM;
+  const prog = Math.min(S.todayKm, goal) / goal;
   $('#ringFg').style.strokeDashoffset = String(251.3 * (1 - prog));
   $('#ringKm').textContent = nf(S.todayKm, 1);
+  if ($('#ringGoal')) $('#ringGoal').textContent = `/ ${goal} km`;
 
   setNum($('#statTodayKm'), S.todayKm, v => nf(v, 1));
   setNum($('#statTodayEarn'), S.todayEarn, v => nf(v, 0));

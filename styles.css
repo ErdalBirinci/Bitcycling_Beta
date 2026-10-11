@@ -671,6 +671,46 @@ b,strong{font-weight:700}
 .spec-list b{text-align:right}
 .balance-warn{background:var(--danger-soft);color:var(--danger);border-radius:14px;padding:12px 14px;font-size:.83rem;font-weight:700;line-height:1.5;margin-bottom:14px}
 
+/* ---------- INSTALL CARD ---------- */
+.install-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;
+  padding:14px 16px;border-radius:18px;border:1px solid var(--hairline);
+  background:linear-gradient(135deg,#0E1B17,#047857);color:#fff;
+  box-shadow:0 10px 26px rgba(4,120,87,.28);animation:obIn .45s cubic-bezier(.2,.9,.25,1.1)}
+.install-txt b{display:block;font-family:"Space Grotesk",sans-serif;font-size:14.5px;margin-bottom:3px}
+.install-txt small{font-size:11.5px;color:#BFE8D8;line-height:1.45;display:block}
+.install-btns{display:flex;gap:8px;flex-shrink:0}
+.install-card .btn-primary{background:#fff;color:#047857}
+.install-card .btn-ghost{color:#BFE8D8;border-color:rgba(255,255,255,.28)}
+.install-card .btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* ---------- ONBOARDING ---------- */
+.onboarding{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;
+  background:rgba(10,22,17,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ob-card{width:min(360px,92vw);background:#fff;border-radius:22px;border:1px solid var(--line);
+  box-shadow:0 24px 60px rgba(0,0,0,.28);padding:28px 22px 20px;text-align:center;
+  animation:obIn .42s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes obIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.ob-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
+  font-size:30px;background:linear-gradient(135deg,#E4F5EE,#fff);border:1px solid var(--line)}
+.ob-card h3{font-family:"Space Grotesk",sans-serif;font-size:19px;color:var(--ink);margin-bottom:8px}
+.ob-card p{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.ob-goal{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+.ob-g{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;
+  font:700 13px Manrope,sans-serif;color:var(--muted);cursor:pointer;transition:all .18s}
+.ob-g:hover{border-color:var(--emerald);color:var(--emerald)}
+.ob-g.on{background:var(--emerald);border-color:var(--emerald);color:#fff;
+  box-shadow:0 4px 12px rgba(5,150,105,.35)}
+.ob-foot{display:flex;align-items:center;justify-content:space-between;margin-top:22px;gap:10px}
+.ob-dots{display:flex;gap:6px}
+.ob-dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .22s}
+.ob-dots i.on{width:20px;border-radius:99px;background:var(--emerald)}
+.ob-btns{display:flex;gap:8px}
+body.dark .ob-card{background:#13211C;border-color:#24332C}
+body.dark .ob-ic{background:linear-gradient(135deg,#163027,#101C17);border-color:#24332C}
+body.dark .ob-g{background:#16241E;border-color:#24332C}
+body.dark .ob-dots i{background:#2A3A33}
+body.dark .ob-dots i.on{background:var(--emerald)}
+
 /* ---------- TOAST ---------- */
 .toast-root{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:80;pointer-events:none;padding:0 20px}
 .toast{background:rgba(11,27,22,.95);color:#fff;padding:12px 17px;border-radius:16px;font-size:.85rem;font-weight:700;
