@@ -351,6 +351,16 @@
           </div>
 
           <div class="section-head"><h3>Ride history</h3><span class="badge badge-green">route map</span></div>
+          <div class="searchbar">
+            <span class="search-ico"></span>
+            <input type="search" id="rideSearch" placeholder="Search rides — distance, min, avg…" autocomplete="off">
+          </div>
+          <div class="sortbar" id="rideSort">
+            <button class="sort-chip is-on" data-sort="new">Newest</button>
+            <button class="sort-chip" data-sort="old">Oldest</button>
+            <button class="sort-chip" data-sort="long">Longest</button>
+            <button class="sort-chip" data-sort="fast">Fastest</button>
+          </div>
           <div class="list-card" id="rideHistory"></div>
         </section>
 

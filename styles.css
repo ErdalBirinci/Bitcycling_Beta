@@ -671,6 +671,27 @@ b,strong{font-weight:700}
 .spec-list b{text-align:right}
 .balance-warn{background:var(--danger-soft);color:var(--danger);border-radius:14px;padding:12px 14px;font-size:.83rem;font-weight:700;line-height:1.5;margin-bottom:14px}
 
+/* ---------- SEARCH & SORT BARS ---------- */
+.searchbar{position:relative;margin:10px 0 8px}
+.searchbar .search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;
+  opacity:.45;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.searchbar input{width:100%;padding:11px 14px 11px 38px;border-radius:14px;border:1px solid var(--hairline);
+  background:#fff;font:500 13.5px Manrope,sans-serif;color:var(--ink);outline:none;transition:all .2s}
+.searchbar input::placeholder{color:var(--muted)}
+.searchbar input:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(5,150,105,.14)}
+.searchbar input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+body.dark .searchbar input{background:#101C17;color:var(--ink-dark)}
+.sortbar{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.sort-chip{padding:7px 13px;border-radius:999px;border:1px solid var(--hairline);background:#fff;
+  font:700 11.5px Manrope,sans-serif;color:var(--muted);cursor:pointer;transition:all .18s}
+.sort-chip:hover{border-color:var(--emerald);color:var(--emerald)}
+.sort-chip.is-on{background:var(--emerald);border-color:var(--emerald);color:#fff;
+  box-shadow:0 3px 10px rgba(5,150,105,.3)}
+body.dark .sort-chip{background:#101C17;border-color:#24332C;color:#8FA79D}
+body.dark .sort-chip.is-on{background:var(--emerald);color:#04140E}
+
 /* ---------- INSTALL CARD ---------- */
 .install-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;
   padding:14px 16px;border-radius:18px;border:1px solid var(--hairline);

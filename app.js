@@ -1179,6 +1179,15 @@ document.addEventListener('click', e => {
 $('#marketSearch').addEventListener('input', e => { filterQ = e.target.value.trim().toLowerCase(); renderMarket(); });
 $('#filterBtn').addEventListener('click', () => toast('Filter with category chips: ' + filterCat));
 
+/* ride history search + sort */
+$('#rideSearch').addEventListener('input', e => { rideQ = e.target.value.trim().toLowerCase(); renderRideHistory(); });
+$('#rideSort').addEventListener('click', e => {
+  const b = e.target.closest('[data-sort]'); if (!b) return;
+  rideSort = b.dataset.sort;
+  $('#rideSort').querySelectorAll('.sort-chip').forEach(c => c.classList.toggle('is-on', c === b));
+  renderRideHistory();
+});
+
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-product]'); if (!el) return;
   const p = PRODUCTS.find(x => x.id === el.dataset.product); if (!p) return;
@@ -1481,16 +1490,34 @@ function renderRide() {
 }
 
 /* ride history + route map */
+let rideSort = 'new', rideQ = '';
 function renderRideHistory() {
   const el = $('#rideHistory'); if (!el) return;
-  el.innerHTML = S.rides.length ? S.rides.slice(0, 8).map((r, i) => `
+  let list = S.rides.map((r, i) => ({ r, i }));
+  if (rideQ) {
+    const q = rideQ;
+    list = list.filter(({ r }) =>
+      `${nf(r.km, 1)} km ${r.min} min ${nf(r.avg, 1)} km/h ${ago(r.ts)} ${(r.points && r.points.length) ? 'route' : ''}`.toLowerCase().includes(q));
+  }
+  const by = {
+    new: (a, b) => b.r.ts - a.r.ts,
+    old: (a, b) => a.r.ts - b.r.ts,
+    long: (a, b) => b.r.km - a.r.km,
+    fast: (a, b) => b.r.avg - a.r.avg
+  }[rideSort];
+  list.sort(by);
+  const shown = list.slice(0, 8);
+  const cnt = $('#rideCount');
+  if (cnt) cnt.textContent = list.length + (list.length === 1 ? ' ride' : ' rides');
+  el.innerHTML = shown.length ? shown.map(({ r, i }) => `
     <button class="history-row" data-ride="${i}">
       <span class="list-ico green">${ico('map')}</span>
       <span class="list-body"><b>${nf(r.km, 1)} km · ${r.min} min</b>
         <small>${ago(r.ts)} · avg. ${nf(r.avg, 1)} km/h${r.points && r.points.length > 1 ? ' · route recorded' : ''}</small></span>
       <span class="list-amt">→</span>
     </button>`).join('')
-    : emptyIll('compass', 'No rides yet', 'When you finish a ride its route appears on the map and you can reopen it here.');
+    : (S.rides.length ? emptyIll('compass', 'No rides match', 'Try a different search term or sort order.')
+      : emptyIll('compass', 'No rides yet', 'When you finish a ride its route appears on the map and you can reopen it here.'));
 }
 function openRideHistory(i) {
   const r = S.rides[i]; if (!r) return;
