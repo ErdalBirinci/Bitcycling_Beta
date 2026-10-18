@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://apis.google.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://apis.google.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#059669" />
 <meta name="description" content="Bitcycling — pedal, earn BTCYC, turn it into real products. Get to know the app and view your earnings panel after logging in." />
@@ -12,8 +12,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="web.css" />
+<style>
+  #threeBgLanding{position:fixed;inset:0;width:100%;height:100%;z-index:0;background:#031613;display:block;pointer-events:none}
+  #landing{position:relative;z-index:1;min-height:100dvh;background:color-mix(in srgb, var(--bg) 92%, transparent);overflow-x:hidden}
+  @supports not (color-mix(in srgb, var(--bg), transparent)){#landing{background:var(--bg)}}
+</style>
 </head>
 <body>
+
+  <!-- 3D premium background (landing only) -->
+  <canvas id="threeBgLanding" aria-hidden="true"></canvas>
 
 <!-- ================= LANDING ================= -->
 <div id="landing">
@@ -681,6 +689,8 @@
   </footer>
 </div>
 
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js" onerror="window.__threeFailed=1"></script>
+<script src="three-scene.js"></script>
 <script src="web.js"></script>
 </body>
 </html>
