@@ -39,7 +39,7 @@ const blocked = p => {
 const csp = [
   "default-src 'self'",
   // app.js attaches inline onclick="" handlers in index.html -> 'unsafe-inline' required
-  "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://apis.google.com",
+  "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com",
   // Leaflet ships its own stylesheet from unpkg; jsdelivr also serves one.
   // Verified in the browser: without these, the map CSS is blocked and the
   // Ride view renders with no map.
