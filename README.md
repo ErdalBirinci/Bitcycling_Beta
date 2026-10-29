@@ -430,3 +430,26 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
   rides, quest, badge, order, notification, profile, security), data compatibility with the PWA and the
   **1:1 match between the phone mockup and the PWA home screen** (balance, ring offset, stats, tab names, live updates,
   no overflow at 300–340 px) — **0 warnings / 0 errors**.
+
+---
+
+## Security notes
+
+- **XSS discipline:** the UI is built with `innerHTML`, so every value that can reach a
+  template from outside (form fields, server state, localStorage) must go through
+  `esc()`; attribute sinks use `escAttr()`, and image URLs use `safeUrl()`
+  (data:image only). Never interpolate a raw value into a template.
+- **Strict CSP:** `script-src` has **no `'unsafe-inline'`** - there are no inline
+  `<script>` blocks and no inline event handlers anywhere. An injected `<script>` or
+  `on*=` markup is blocked by the policy even if an HTML-injection bug slipped in.
+  The CSP lives in HTML `<meta>` tags (and the same policy as a header in `server.js`).
+- **GitHub Pages limitation:** Pages sends **no custom headers** and ignores `_headers`,
+  so on the Pages deployment only the meta CSP is enforced (no X-Frame-Options,
+  nosniff or Referrer-Policy headers). `_headers` is kept for Netlify/Cloudflare where
+  it is honoured; if header-level control is needed, put the demo behind one of those.
+- **API endpoint guard:** `API.setEndpoint()` and `base()` accept only plain
+  `http(s)://host[:port]` origins, so a poisoned `localStorage["bitcycling.api"]`
+  can never steer the Bearer token at a `javascript:`/`data:` URL.
+- **Regression tests:** `node sec-test.js` (with `node server.js` running) attacks the
+  dev server (traversal, leakage, methods, headers) and re-checks the XSS/CSP
+  invariants above. It must stay at 0 FAIL before any deploy.

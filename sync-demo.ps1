@@ -34,8 +34,8 @@ if (-not (Test-Path (Join-Path $dst 'index.html'))) {
   throw "Demo folder not found: $dst — clone https://github.com/ErdalBirinci/Bitcycling next to this repo first."
 }
 
-# 1) plain copies — PWA assets are referenced relatively, nothing to patch
-foreach ($f in 'styles.css', 'app.js', 'icon.svg') {
+# 1) plain copies - PWA assets are referenced relatively, nothing to patch
+foreach ($f in 'styles.css', 'app.js', 'icon.svg', 'web.js', 'web.css', 'api.js', 'i18n.js', 'three-scene.js', 'manifest.webmanifest', 'sw.js') {
   Copy-Item (Join-Path $src $f) (Join-Path $dst $f) -Force
 }
 

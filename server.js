@@ -38,8 +38,9 @@ const blocked = p => {
 /* ---------- security headers ---------- */
 const csp = [
   "default-src 'self'",
-  // app.js attaches inline onclick="" handlers in index.html -> 'unsafe-inline' required
-  "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://apis.google.com",
+  // strict by design: no inline scripts or inline handlers anywhere in the app,
+  // so 'unsafe-inline' stays out of script-src (injected <script>/on* markup is blocked)
+  "script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
   // Leaflet ships its own stylesheet from unpkg; jsdelivr also serves one.
   // Verified in the browser: without these, the map CSS is blocked and the
   // Ride view renders with no map.
@@ -48,7 +49,6 @@ const csp = [
   // camera selfie is a data:image; map tiles come from the CDN
   "img-src 'self' data: blob: https:",
   "connect-src 'self'",
-  "frame-src https://accounts.google.com",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'"

@@ -47,6 +47,16 @@ record('CSP: style-src unpkg izni', cspSrc.includes('unpkg.com') ? 'PASS' : 'FAI
 record('CSP: object-src none', cspSrc.includes("object-src 'none'") ? 'PASS' : 'FAIL', '');
 record('CSP: base-uri self', cspSrc.includes("base-uri 'self'") ? 'PASS' : 'FAIL', '');
 
+// guvenlik sertlestirmeleri (regresyon korumasi)
+const apiSrc = fs.readFileSync(path.join(ROOT, 'api.js'), 'utf8');
+const htmlSrc = ['index.html', 'web.html', 'investor-deck.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+record("CSP: script-src 'unsafe-inline' YOK", /script-src[^;]*'unsafe-inline'/.test(cspSrc) ? 'FAIL' : 'PASS', '');
+record('HTML: satir ici event handler YOK', htmlSrc.some(h => / on[a-z]+="/.test(h)) ? 'FAIL' : 'PASS', '');
+record('HTML: satir ici <script> YOK', htmlSrc.some(h => /<script>(?!<\/script>)/.test(h)) ? 'FAIL' : 'PASS', '');
+record('api.js: endpoint kok dogrulamasi (OK_ORIGIN)', /OK_ORIGIN/.test(apiSrc) ? 'PASS' : 'FAIL', '');
+record('web.js: safeUrl/escAttr yardimcisi', /const safeUrl = /.test(webSrc) && /const escAttr = /.test(webSrc) ? 'PASS' : 'FAIL', '');
+record("app.js: escape'siz \${n.text}/\${r.n} sinki YOK", /\$\{n\.text\}/.test(appSrc) || /\$\{r\.n\}/.test(appSrc) ? 'FAIL' : 'PASS', '');
+
 /* ---------- ag seviyesi testleri ---------- */
 function req(p, method) {
   return new Promise(function (resolve) {
@@ -101,7 +111,9 @@ function req(p, method) {
   const put = await req('/index.html', 'PUT');
   record('PUT engellendi', put.code !== 200 ? 'PASS' : 'FAIL', 'HTTP ' + put.code);
   const head = await req('/index.html', 'HEAD');
-  record('HEAD calisiyor', head.code === 200 ? 'PASS' : 'FAIL', 'HTTP ' + head.code + ' govde=' + head.body.split('\r\n\r\n')[1].length + 'B');
+  // HEAD yaniti govde icermez: split()[1] undefined olurdu (onceki surumde bu yuzden cokuyordu)
+  const headBody = head.body.split('\r\n\r\n').slice(1).join('\r\n\r\n') || '';
+  record('HEAD calisiyor (govdesiz)', head.code === 200 && headBody === '' ? 'PASS' : 'FAIL', 'HTTP ' + head.code + ' govde=' + headBody.length + 'B');
 
   // MIME
   const js = await req('/app.js');

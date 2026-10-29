@@ -1,6 +1,6 @@
 /* Bitcycling — minimal service worker for the offline shell
    strategy: always network first (fresh content), fall back to cache when offline */
-const CACHE = 'bitcycling-v6';
+const CACHE = 'bitcycling-v7';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './api.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('push', e => {
