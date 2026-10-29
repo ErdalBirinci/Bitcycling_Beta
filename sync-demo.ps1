@@ -35,7 +35,7 @@ if (-not (Test-Path (Join-Path $dst 'index.html'))) {
 }
 
 # 1) plain copies - PWA assets are referenced relatively, nothing to patch
-foreach ($f in 'styles.css', 'app.js', 'icon.svg', 'web.js', 'web.css', 'api.js', 'i18n.js', 'three-scene.js', 'manifest.webmanifest', 'sw.js') {
+foreach ($f in 'styles.css', 'app.js', 'icon.svg', 'web.js', 'web.css', 'api.js', 'i18n.js', 'three-scene.js', 'manifest.webmanifest', 'sw.js', '_headers') {
   Copy-Item (Join-Path $src $f) (Join-Path $dst $f) -Force
 }
 
