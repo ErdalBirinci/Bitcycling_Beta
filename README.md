@@ -11,7 +11,7 @@ A social app that encourages cycling for health and fitness. Under the **Ride/Ea
 </p>
 
 > 📸 Every screenshot in this README was captured from the running prototype and lives in
-> [`docs/screenshots/`](docs/screenshots) — 24 shots covering the landing page, the read-only panel and all PWA screens.
+> [`docs/screenshots/`](docs/screenshots) — 25 shots covering the landing page, the read-only panel and all PWA screens.
 
 ---
 
@@ -36,6 +36,7 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 | `app.js` | State management, ride engine, marketplace, events, profile |
 | `manifest.webmanifest` + `icon.svg` + `sw.js` | PWA: install, theme color, offline shell |
 | `web.html` + `web.css` + `web.js` | Landing page & read-only user dashboard (v4) |
+| `three-scene.js` + `pixel-video.js` | Landing extras: WebGL backdrop and the pixel promo film (canvas, no media files) |
 | `server.js` | Local preview server for development (4173) |
 
 ---
@@ -289,10 +290,20 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
   sign-up/CTA buttons and the 20 km / 100 km / 0.80 € fact chips stand beside it.
 - **4 steps** (sign up → pedal → bonus → redeem), an **8-module feature grid**, a marketplace preview
   (6 products, BTCYC + € price) and a **6-question FAQ** (`<details>` accordion, no JS).
+- **Pixel promo film:** an 8-scene **`<canvas>` explainer** (384×216 upscaled with `image-rendering:pixelated`)
+  that plays silently for ~41 s — a 5×7 bitmap font, procedurally drawn sprites (bike, phone route, speedometer,
+  helmet, QR, trophy, city skyline) and bayer-dither scene transitions, so it ships as **one JS file with no video
+  or image assets**. Play/pause, replay, a progress bar and 8 chapter chips; it autoplays through an
+  `IntersectionObserver` (freezing off-screen and resuming on return) and renders a **static first frame under
+  `prefers-reduced-motion`**, where play becomes a manual choice.
 - **Interactive earnings calculator:** weekly km (number field + synced slider, 0–700) → weekly/monthly
   BTCYC, € equivalent and daily average; above 700 km (the 100 km/day limit) a **red warning** explains the excess
   km, and with the monthly earnings the **redeemable products** turn into a white chip (a 14-product list);
   4 rule cards (20 km = 1 BTCYC, 100 km/day, 40 km/h, 1 BTCYC = 0.80 €) stand beside it.
+
+| Pixel promo film — "Fair play" scene |
+|---|
+| <img src="docs/screenshots/25-landing-film.jpg" alt="Pixel promo film playing the Fair play scene (45 km/h vs the 40 km/h safe limit), with play/pause, progress bar and 8 chapter chips" width="100%"> |
 
 | How the app works · 4 steps | 8-module feature grid |
 |---|---|
@@ -314,6 +325,12 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
   market cards and a lifting icon.
 - **Bike Fest band** (`#events`): date/prize-pool cards + a **live leaderboard mock** (medal rows,
   the "You" row highlighted) and a scrolling gold "Join +2 BTCYC" badge.
+- **Pixel promo film** (`#film`): a CRT-styled `<canvas>` player — 384×216 drawn at 1× and upscaled with
+  `image-rendering:pixelated`, so pixels stay square instead of blurring. Everything on screen is procedural:
+  a 5×7 bitmap font, sprites (bike, phone route, speedometer, helmet, QR, trophy, skyline) and bayer-dither
+  scene transitions. The player only reschedules its rAF **while playing**, so pausing, reaching the end or
+  scrolling away genuinely stops the work; `updateUI()` writes the DOM only when a value changes (no per-frame
+  `innerHTML`), and the space shortcut yields to a focused chapter chip or button.
 - **Community comments** (`#comments`): 3 quote cards (stars, gradient avatar, km/streak/badge metric chip).
 - **Closing CTA band:** the "Ride. Earn. Repeat." punchline, floating ₿ coins, two action buttons; the sign-in section
   gets a gradient background; before the footer a **slogan strip** (Pedal, earn. · Ride. Earn. Repeat. …).
@@ -363,7 +380,8 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 > the PWA `index.html` opened with demo data ran **error-free in the console**, and the `web.html` console showed
 > **0 warnings / 0 errors**. Screenshots: dashboard, hero, calculator, sign-in card.
 >
-> **Landing enrichment tests:** 11 sections in place, 60/60 icons hydrated (0 pending `data-ico`),
+> **Landing enrichment tests:** 12 sections in place, 77/77 icons hydrated (0 unresolved `data-ico`,
+> verified by resolving every slot against `ICONS`/`EMOJI_ICONS`),
 > counters at their target values (12,400+ / 1,860,000 km / 93,000 BTCYC / 16), 2 copies each in the ticker &
 > slogan strip, mockup/route/chip/comment/CTA assets complete; existing counts preserved (4 steps, 8 features, 6 products,
 > 6 FAQ, 14 chips, calculator 7.50). Measured with hidden iframes at **320/340/341/360 px**: 0 horizontal overflow,
@@ -453,3 +471,7 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 - **Regression tests:** `node sec-test.js` (with `node server.js` running) attacks the
   dev server (traversal, leakage, methods, headers) and re-checks the XSS/CSP
   invariants above. It must stay at 0 FAIL before any deploy.
+  `node test-pixel-video.js` needs no server: it runs `pixel-video.js` against a
+  stub DOM and asserts that all 8 scenes draw, the rAF loop **stops** at the end of
+  the film (no idle 60 fps churn), that space replays and that space is not stolen
+  from a focused chapter chip.
