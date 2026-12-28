@@ -1,0 +1,42 @@
+{
+  "name": "bitcycling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bitcycling — ride, earn BTCYC, redeem it for real products. PWA + Android + iOS.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-pixel-video.js && node scripts/run-sec.mjs && node test-i18n.js --static",
+    "test:pixel": "node test-pixel-video.js",
+    "test:sec": "node scripts/run-sec.mjs",
+    "test:smoke": "node test-smoke.js",
+    "test:all": "npm test && npm run test:i18n && npm run test:smoke",
+    "icons": "node scripts/gen-assets.mjs",
+    "vendor": "node scripts/fetch-vendor.mjs",
+    "build:www": "node scripts/build-www.mjs",
+    "cap:sync": "npm run build:www && npx cap sync",
+    "android:sync": "npm run build:www && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:open": "npx cap open android",
+    "ios:sync": "npm run build:www && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "test:i18n": "node test-i18n.js",
+    "store:assets": "node scripts/store-assets.mjs",
+    "check:release": "node scripts/check-release.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

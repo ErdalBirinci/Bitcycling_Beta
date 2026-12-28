@@ -35,9 +35,14 @@ if (-not (Test-Path (Join-Path $dst 'index.html'))) {
 }
 
 # 1) plain copies - PWA assets are referenced relatively, nothing to patch
-foreach ($f in 'styles.css', 'app.js', 'icon.svg', 'web.js', 'web.css', 'api.js', 'i18n.js', 'three-scene.js', 'pixel-video.js', 'manifest.webmanifest', 'sw.js', '_headers') {
+foreach ($f in 'styles.css', 'app.js', 'icon.svg', 'web.js', 'web.css', 'api.js', 'i18n.js', 'native.js', 'three-scene.js', 'pixel-video.js', 'manifest.webmanifest', 'sw.js', '_headers',
+    'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', '.nojekyll') {
   Copy-Item (Join-Path $src $f) (Join-Path $dst $f) -Force
 }
+
+# self-hosted vendor libraries + fonts (offline shell)
+if (Test-Path (Join-Path $dst 'vendor')) { Remove-Item (Join-Path $dst 'vendor') -Recurse -Force }
+Copy-Item (Join-Path $src 'vendor') (Join-Path $dst 'vendor') -Recurse -Force
 
 # 2) the PWA becomes app.html
 Copy-Item (Join-Path $src 'index.html') (Join-Path $dst 'app.html') -Force
@@ -46,6 +51,12 @@ Copy-Item (Join-Path $src 'index.html') (Join-Path $dst 'app.html') -Force
 $landing = [System.IO.File]::ReadAllText((Join-Path $src 'web.html'))
 $landing = $landing -replace 'href="index\.html"', 'href="app.html"'
 [System.IO.File]::WriteAllText((Join-Path $dst 'index.html'), $landing, $utf8)
+
+# 3b) privacy policy: landing links point to index.html, app links to app.html
+$privacy = [System.IO.File]::ReadAllText((Join-Path $src 'privacy.html'))
+$privacy = $privacy -replace 'href="web\.html"', 'href="index.html"'
+$privacy = $privacy -replace 'href="index\.html"', 'href="app.html"'
+[System.IO.File]::WriteAllText((Join-Path $dst 'privacy.html'), $privacy, $utf8)
 
 # 4) demo web.html = instant redirect, so the old link never breaks
 $redirect = @'

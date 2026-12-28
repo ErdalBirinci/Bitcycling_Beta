@@ -420,17 +420,29 @@ function notify(text, icon = 'bell') {
   save(); renderNotifDot();
   if (window.API) API.track('notify', { icon: icon });
   trackFunnel('notify', { icon });
+  const outText = window.translateUI ? window.translateUI(text) : text;
+  // native app: schedule a device notification through the OS
+  if (window.BCNative && BCNative.isNative) {
+    if (S.settings && S.settings.osNotif !== false) BCNative.notify('Bitcycling', outText);
+    return;
+  }
   // also surface as a real OS notification when the user has granted permission
   if (S.settings && S.settings.osNotif !== false && 'Notification' in window && Notification.permission === 'granted') {
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller)
-        navigator.serviceWorker.controller.showNotification('Bitcycling', { body: text, icon: 'icon.svg', badge: 'icon.svg', tag: 'bitcycling-' + icon });
-      else new Notification('Bitcycling', { body: text, icon: 'icon.svg' });
+        navigator.serviceWorker.controller.showNotification('Bitcycling', { body: outText, icon: 'icon.svg', badge: 'icon.svg', tag: 'bitcycling-' + icon });
+      else new Notification('Bitcycling', { body: outText, icon: 'icon.svg' });
     } catch {}
   }
 }
 /* request OS notification permission once, from a user gesture */
 function askNotifPermission() {
+  if (window.BCNative && BCNative.isNative) {
+    return BCNative.requestNotifPermission().then(ok => {
+      S.settings.osNotif = ok; save(); renderNotifSettings();
+      toast(ok ? 'Device notifications are on' : 'Notifications stay in-app only', ok ? 'good' : 'bad');
+    });
+  }
   if (!('Notification' in window)) return toast('This browser has no notification support.', 'bad');
   if (Notification.permission === 'granted') { S.settings.osNotif = true; save(); return toast('Browser notifications are on', 'good'); }
   if (Notification.permission === 'denied') return toast('Notifications are blocked in the browser settings.', 'bad');
@@ -930,8 +942,7 @@ function startRide() {
   if (r.source === 'gps') {
     if (!navigator.geolocation) { toast('This device has no GPS.', 'bad'); return; }
     toast('Requesting GPS permission…');
-    navigator.geolocation.watchPosition(onGps, onGpsErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
-    watchId = 'pending';
+    watchId = navigator.geolocation.watchPosition(onGps, onGpsErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
   }
   S.rideActive = true;
   acquireWakeLock();
@@ -947,7 +958,7 @@ function startRide() {
 }
 function pauseRide() {
   clearInterval(timer); timer = null;
-  if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
   releaseWakeLock();
   $('#rideToggle').textContent = 'Resume ride';
@@ -958,7 +969,7 @@ function stopRide(confirm = true) {
   const r = ride();
   if (confirm && r.km > 0.01) { finishRide(); return; }
   clearInterval(timer); timer = null;
-  if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
   releaseWakeLock();
   $('#rideToggle').textContent = r.km > 0 ? 'Start new ride' : 'Start ride';
@@ -1006,14 +1017,19 @@ function onGps(pos) {
   pushPoint(c.latitude, c.longitude);
   $('#gpsPill').textContent = `● GPS live · ±${Math.round(c.accuracy || 0)} m`;
 }
-function onGpsErr() {
-  if (watchId === 'pending') {
-    watchId = null;
+function onGpsErr(err) {
+  // only a permission denial switches the ride back to simulation;
+  // temporary timeouts / lost fixes keep the GPS source (no fake distance)
+  if (ride().source !== 'gps') return;
+  if (err && err.code === 1) {
+    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
     ride().source = 'sim';
     syncSourceUI();
     toast('GPS permission denied — switched back to simulation.', 'bad');
     if (S.rideActive) { clearInterval(timer); timer = setInterval(tick, 1000); }
+    return;
   }
+  $('#gpsPill').textContent = '● GPS signal lost — searching';
 }
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371, toR = d => d * Math.PI / 180;
@@ -1145,6 +1161,7 @@ async function shareRideCard(sum) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
+  const T = s => (window.translateUI ? window.translateUI(s) : s);
 
   // background: emerald gradient + faint topo-ish rings
   const g = c.createLinearGradient(0, 0, W, H);
@@ -1164,14 +1181,14 @@ async function shareRideCard(sum) {
   c.fillText(nf(sum.km, 1), pad, pad + 190);
   c.font = '500 40px Manrope, sans-serif';
   c.fillStyle = '#BFE8D8';
-  c.fillText('km ridden', pad, pad + 244);
+  c.fillText(T('km ridden'), pad, pad + 244);
 
   // stat rows
   const stats = [
-    ['Time', fmtTime(sum.seconds)],
-    ['Avg speed', nf(sum.avg, 1) + ' km/h'],
-    ['Eligible km', nf(sum.eligible, 1)],
-    ['Earned today', S.todayEarn + ' BTCYC']
+    [T('Time'), T(fmtTime(sum.seconds))],
+    [T('Avg speed'), nf(sum.avg, 1) + ' km/h'],
+    [T('Eligible km'), nf(sum.eligible, 1)],
+    [T('Earned today'), S.todayEarn + ' BTCYC']
   ];
   let y = pad + 340;
   c.font = '500 30px Manrope, sans-serif';
@@ -1190,9 +1207,21 @@ async function shareRideCard(sum) {
   y += 40;
   c.fillStyle = sum.over ? '#FCD34D' : '#8FE3C6';
   c.font = '700 26px Manrope, sans-serif';
-  c.fillText(sum.over ? 'Over-limit segment excluded' : 'Ride. Earn. Repeat.', pad, y);
+  c.fillText(sum.over ? T('Over-limit segment excluded') : T('Ride. Earn. Repeat.'), pad, y);
   c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '500 22px Manrope, sans-serif';
   c.fillText('erdalbirinci.github.io/Bitcycling', pad, y + 40);
+
+  // native app: hand the PNG to the OS share sheet (Filesystem + Share plugins)
+  if (window.BCNative && BCNative.isNative) {
+    const ok = await BCNative.shareImage(
+      cv.toDataURL('image/png'),
+      `bitcycling-${Math.round(sum.km)}km.png`,
+      'My Bitcycling ride',
+      `${nf(sum.km, 1)} km — earned ${S.todayEarn} BTCYC`
+    );
+    if (!ok) toast('Sharing is not available on this device.', 'bad');
+    return;
+  }
 
   cv.toBlob(async blob => {
     if (!blob) return toast('Could not build the card.', 'bad');
@@ -1308,7 +1337,7 @@ function finishRide() {
   }
   S.ride = Object.assign(defaults().ride, { source: r.source, mult: r.mult });
   clearInterval(timer); timer = null;
-  if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
   releaseWakeLock();
   $('#rideToggle').textContent = 'Start ride';
@@ -1549,7 +1578,19 @@ $('#toggleNotify').addEventListener('change', e => { S.settings.notify = e.targe
 $('#osNotifBtn').addEventListener('click', () => askNotifPermission());
 $('#langRow').addEventListener('click', () => setLang(getLang() === 'en' ? 'tr' : 'en'));
 function renderNotifSettings() {
-  const el = $('#osNotifState'); if (!el || !('Notification' in window)) return;
+  const el = $('#osNotifState');
+  if (window.BCNative && BCNative.isNative) {
+    if (el) el.textContent = S.settings.osNotif ? 'On — device notifications are enabled' : 'Off — get alerts even when the app is closed';
+    BCNative.checkNotifPermission().then(ok => {
+      if (el) el.textContent = ok ? 'On — alerts arrive even when the app is closed' : 'Off — get alerts even when the app is closed';
+    });
+    const g0 = $('#dailyGoalVal'); if (g0) g0.textContent = (S.dailyGoal || 25) + ' km';
+    return;
+  }
+  if (!el || !('Notification' in window)) {
+    const g1 = $('#dailyGoalVal'); if (g1) g1.textContent = (S.dailyGoal || 25) + ' km';
+    return;
+  }
   const p = Notification.permission;
   el.textContent = p === 'granted' ? 'On — alerts arrive even when the app is closed'
     : p === 'denied' ? 'Blocked in browser settings' : 'Off — get alerts even when the app is closed';
@@ -2201,7 +2242,8 @@ window.onLangChange = () => renderAll();
 setInterval(() => { if (!$('#appScreen').hidden) renderAll(); }, 60000);
 
 /* ---------- PWA ---------- */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if (!(window.BCNative && BCNative.isNative) && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // the native apps ship the shell inside the package, so the SW is only for the web/PWA
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

@@ -1,0 +1,29 @@
+{
+  "appId": "app.bitcycling.mobile",
+  "appName": "Bitcycling",
+  "webDir": "www",
+  "backgroundColor": "#F2F6F4",
+  "loggingBehavior": "debug",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 700,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#F2F6F4",
+      "showSpinner": false,
+      "splashFullScreen": false
+    }
+  }
+}

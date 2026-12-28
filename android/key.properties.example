@@ -1,0 +1,9 @@
+# Copy this file to android/key.properties and fill in your OWN upload keystore values.
+# android/key.properties is gitignored. NEVER commit the real file, passwords or keystore.
+# Create the keystore once (store it outside the repository and back it up):
+#   keytool -genkeypair -v -keystore ~/keys/bitcycling-upload.jks -alias bitcycling-upload \
+#     -keyalg RSA -keysize 4096 -validity 10000
+storeFile=/absolute/path/to/bitcycling-upload.jks
+storePassword=CHANGE_ME
+keyAlias=bitcycling-upload
+keyPassword=CHANGE_ME

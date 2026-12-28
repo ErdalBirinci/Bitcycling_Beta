@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#059669" />
+<title>Privacy Policy · Bitcycling</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="vendor/fonts.css" />
+<style>
+  :root{--emerald:#059669;--emerald-deep:#047857;--ink:#0E1B17;--muted:#5B6F68;--bg:#F2F6F4;--surface:#fff;--line:#DDEAE4;--gold:#E9A23B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  a{color:var(--emerald-deep);font-weight:700;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{border-bottom:1px solid var(--line);background:rgba(255,255,255,.8);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+  .top-in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",Manrope,sans-serif;font-weight:700;font-size:1.1rem;color:var(--ink)}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  main{max-width:860px;margin:0 auto;padding:38px 22px 70px}
+  .kicker{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald-deep);background:#E4F5EE;border:1px solid #CBEADF;padding:5px 12px;border-radius:999px;margin-bottom:14px}
+  h1{font-family:"Space Grotesk",Manrope,sans-serif;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.03em;line-height:1.12;margin-bottom:10px}
+  .lead{color:var(--muted);max-width:70ch;margin-bottom:26px}
+  section{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:16px;box-shadow:0 10px 30px rgba(16,40,32,.05)}
+  h2{font-family:"Space Grotesk",Manrope,sans-serif;font-size:1.15rem;margin-bottom:8px;letter-spacing:-.01em}
+  p,li{color:#263A34;font-size:.96rem}
+  p + p{margin-top:8px}
+  ul{margin:8px 0 0 20px;display:grid;gap:5px}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.92rem}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:#F7FBF9}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;background:#EEF5F2;padding:1px 5px;border-radius:5px}
+  .note{background:#FFF7E8;border-color:#F4DFB6}
+  .draft{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+  .draft b{color:#7F1D1D}
+  footer{max-width:860px;margin:0 auto;padding:0 22px 46px;color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="web.html"><img src="icon-192.png" alt="" /> Bitcycling</a>
+    <nav><a href="web.html">Home</a> &nbsp;·&nbsp; <a href="index.html">Open the app</a></nav>
+  </div>
+</header>
+
+<main>
+  <span class="kicker">Legal</span>
+  <h1>Privacy Policy</h1>
+  <p class="lead">Bitcycling is a ride-to-earn app: GPS distance earns BTCYC, and BTCYC can be redeemed in the marketplace.
+    This policy explains what the app stores, which device permissions it uses, and what leaves your device.
+    Last updated: 27 December 2026.</p>
+
+  <section class="note draft">
+    <b>DRAFT — not legal advice.</b> Replace the bracketed placeholders ([COMPANY NAME], [ADDRESS], [EMAIL]) and have a
+    qualified lawyer review this page before publishing it in a store. Remove this notice after review. Turkish version:
+    <a href="privacy-tr.html">Gizlilik Politikası (Türkçe)</a> · KVKK notice: <a href="kvkk.html">KVKK Aydınlatma Metni</a> ·
+    Terms: <a href="terms.html">Terms of Service</a>.
+  </section>
+
+  <section>
+    <h2>1. Short version</h2>
+    <p>The default build (web PWA, Android and iOS apps) runs <b>fully on your device</b>. Profile details, rides, route points,
+      balances, transfers and marketplace orders are stored in the app's local storage on your phone or browser.
+      No account data is sent to a Bitcycling server unless an operator configures a backend endpoint in the app
+      (see section 5). There are no advertising SDKs and no third-party analytics SDKs.</p>
+    <p class="note" style="padding:12px 14px;border:1px solid #F4DFB6;border-radius:12px;margin-top:10px">
+      <b>Current demo build:</b> BTCYC is a virtual demo point. Market orders, wallet transfers, identity checks and the €1
+      access fee are simulations; no real payment is collected and no real product, reward or payout is delivered.
+      Do not enter real payment card data anywhere in the app.</p>
+  </section>
+
+  <section>
+    <h2>2. Data stored on your device</h2>
+    <table>
+      <thead><tr><th>Data</th><th>Why it is stored</th></tr></thead>
+      <tbody>
+        <tr><td>Name, surname, email, phone number, profile selfie</td><td>Account identity and the “real person, one account” rule.</td></tr>
+        <tr><td>GPS route points, distance, duration, average speed, speed-limit violations</td><td>Ride history, BTCYC credits, anti-abuse checks (40 km/h limit, 100 km/day cap).</td></tr>
+        <tr><td>BTCYC balance, ledger entries, wallet address, transfers, orders</td><td>Wallet, marketplace redemption history and transfer limits.</td></tr>
+        <tr><td>Badges, quests, streak, daily goal, language and theme settings</td><td>Progress and user preferences.</td></tr>
+        <tr><td>Device and session list, notification center</td><td>Security overview and in-app alerts.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:10px">On the web, this data lives under the <code>bitcycling.v1</code> key in your browser's local storage.
+      You can erase it at any time with <b>Profile → Settings → Reset demo data</b>, or by clearing site data / uninstalling the app.
+      Settings such as language and theme are stored under separate <code>bitcycling.*</code> local keys.</p>
+  </section>
+
+  <section>
+    <h2>3. Device permissions</h2>
+    <ul>
+      <li><b>Location (precise / approximate):</b> used only while a GPS ride is running, to measure distance and speed and to show the ride on the map. The simulation mode works without this permission. The ride stops tracking when you pause or finish it.</li>
+      <li><b>Camera:</b> used for the sign-up selfie, the ride-start QR scan and the profile selfie. Camera frames are processed on the device; nothing is uploaded.</li>
+      <li><b>Photos / files:</b> only the image you explicitly pick for your selfie.</li>
+      <li><b>Notifications:</b> used to show earning, quest and security alerts. You can turn them off in the app or in system settings.</li>
+      <li><b>Internet:</b> used for map tiles from OpenStreetMap and, if configured, a backend API. All app code, fonts and libraries are bundled locally and work offline.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Network requests and third parties</h2>
+    <p>In the default configuration the app makes only one kind of network request: map tiles from
+      <code>tile.openstreetmap.org</code> for the ride map and route history. Those requests include your IP address and the map area you are viewing, as any web request does.
+      Map data © OpenStreetMap contributors, available under the Open Database License (ODbL); tile use is subject to the
+      OpenStreetMap Foundation tile usage policy. The demo does not use an advertising, analytics, crash-reporting or social SDK.</p>
+    <p>If an operator configures a backend endpoint, the backend operator is an additional party; see section 5.</p>
+  </section>
+
+  <section>
+    <h2>5. Optional backend sync</h2>
+    <p>If an operator configures an API endpoint (documented in <code>docs/API.md</code>), the app mirrors your state snapshot
+      and domain events (ride start/finish, QR scan, quest claim, transfer, etc.) to that server. The operator of that backend
+      is responsible for its retention, security and deletion process. Demo identities created by “Explore with demo data”
+      are never sent to a server.</p>
+  </section>
+
+  <section>
+    <h2>6. Children</h2>
+    <p>Bitcycling is not directed to children under 16. Do not create an account if you are under 16.</p>
+  </section>
+
+  <section>
+    <h2>7. Your rights and controller</h2>
+    <p>Because the default build stores data only on your device, you control it directly: reset it in the app, clear browser
+      storage, or uninstall the app. If a backend is connected, contact the operator of that deployment to request access,
+      correction or deletion of your data.</p>
+    <p>For this app and its store listings, the data controller is <b>[COMPANY NAME]</b>, [ADDRESS], contact: <a href="mailto:[EMAIL]">[EMAIL]</a>.
+      Under the Turkish Personal Data Protection Law (KVKK) you can use the rights listed in our <a href="kvkk.html">KVKK notice</a>
+      (Turkish). EU/UK users may also have rights of access, rectification, erasure, restriction, portability and objection under GDPR/UK GDPR.</p>
+  </section>
+
+  <section>
+    <h2>8. Changes and contact</h2>
+    <p>We may update this policy when the app changes; the “last updated” date above will change with it.
+      For privacy questions about a specific deployment, use the contact channel published with that deployment:
+      <a href="mailto:[EMAIL]">[EMAIL]</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Bitcycling</span>
+  <span><a href="web.html">Home</a> · <a href="index.html">Open the app</a> · <a href="terms.html">Terms</a> · <a href="privacy-tr.html">Türkçe</a> · <a href="kvkk.html">KVKK</a></span>
+</footer>
+
+</body>
+</html>

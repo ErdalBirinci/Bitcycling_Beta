@@ -27,6 +27,28 @@ Opening `index.html` directly in a browser also works without the server (the se
 
 For a phone view: browser developer tools → responsive/modern device viewport.
 
+### Tests and mobile builds
+
+```bash
+npm ci
+npm test                  # pixel-film test + security/contract tests (starts and stops server.js)
+npm run test:smoke        # headless Chromium: tabs, i18n, offline PWA, landing panel, privacy page
+npm run android:apk       # → android/app/build/outputs/apk/debug/app-debug.apk
+npm run ios:sync          # → updates ios/App/App.xcodeproj (build on macOS with Xcode)
+```
+
+#### Android & iOS apps
+
+The project ships native wrappers around the PWA via **Capacitor 9**:
+
+- **Android:** `android/` (Jetpack/AGP project, minSdk 26, targetSdk 37, Java 21). Default APK: **`releases/bitcycling-debug.apk`** (v1.0.0, debug-signed, install with `adb install -r releases/bitcycling-debug.apk`).
+- **iOS:** `ios/App/App.xcodeproj` (iOS 16+, Swift Package Manager, shared `App` scheme). Open in Xcode on macOS, pick a signing team and run/archive. A signed IPA cannot be produced on Linux — CI checks the simulator build on `macos-15`.
+- Bundle ID / Application ID: `app.bitcycling.mobile` · version `1.0.0`.
+- All runtime assets, fonts and libraries are bundled; only OpenStreetMap map tiles need the internet.
+- Native permissions: location and camera for GPS rides / QR scan / selfies, notifications, and photo library on iOS. `native.js` adds device notifications and the native share sheet for the ride summary card.
+
+Full build, signing, permission and asset details: **[docs/MOBILE.md](docs/MOBILE.md)**.
+
 ### Code files
 
 | File | Purpose |
@@ -34,10 +56,17 @@ For a phone view: browser developer tools → responsive/modern device viewport.
 | `index.html` | All screens (auth + 5 tabs + modal infrastructure) |
 | `styles.css` | Light modern theme: emerald accent, gold BTCYC, glass surfaces |
 | `app.js` | State management, ride engine, marketplace, events, profile |
-| `manifest.webmanifest` + `icon.svg` + `sw.js` | PWA: install, theme color, offline shell |
+| `native.js` | Capacitor bridge for the Android/iOS apps (device notifications, share sheet); no-op on the web |
+| `manifest.webmanifest` + `icon.svg` + `icon-*.png` + `sw.js` | PWA: install, PNG/maskable icons, offline shell |
 | `web.html` + `web.css` + `web.js` | Landing page & read-only user dashboard (v4) |
 | `three-scene.js` + `pixel-video.js` | Landing extras: WebGL backdrop and the pixel promo film (canvas, no media files) |
+| `vendor/` | Self-hosted Leaflet, jsQR, Three.js and fonts (SIL OFL) — no CDN needed, works offline |
+| `privacy.html` | Privacy policy page (linked from the landing footer) |
+| `android/` + `ios/` + `capacitor.config.json` + `assets/` | Native Android (APK) and iOS (Xcode) projects — see [docs/MOBILE.md](docs/MOBILE.md) |
+| `releases/bitcycling-debug.apk` | Prebuilt, debug-signed Android APK (v1.0.0) |
+| `scripts/` + `package.json` | Build scripts: stage `www/`, icons, vendor refresh, Android/iOS sync |
 | `server.js` | Local preview server for development (4173) |
+| `.github/workflows/ci.yml` | CI: web tests + browser smoke test, Android APK build, iOS simulator build |
 
 ---
 
@@ -55,7 +84,7 @@ status, every poll returns `404`, and after ~10 retries (≈ 5 minutes) it abort
 1. Make the repository **public** (Settings → General → Visibility and access).
 2. Enable Pages from `main`, folder `/` (Settings → Pages → Deploy from a branch) and **wait for the first
    build to finish** — the API must report `status: "built"` before you do anything else.
-3. Re-add **`.nojekyll`** to the repo root (it skips Jekyll processing), then push.
+3. Keep **`.nojekyll`** in the repo root (it is committed now and skips Jekyll processing).
 4. To take it down: **cancel any in-flight run first** (`POST /repos/<owner>/<repo>/actions/runs/<id>/cancel`),
    wait until no `pages build and deployment` run is in progress, and only then delete the Pages site
    (`DELETE /repos/<owner>/<repo>/pages`).
@@ -434,7 +463,8 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
   animation on the ride screen stays active. If the jsQR 1.4.0 library is defined, camera scanning kicks in.
 - **State:** a single object `localStorage["bitcycling.v1"]`; daily counters reset when the day changes
   (including the transfer limit); badges, friends, notifications, streaks and the session list live here too.
-- **PWA:** `manifest` + service worker (network-first on all GET requests, cached shell when offline).
+- **PWA:** `manifest` (SVG + 192/512 PNG + maskable icon) + service worker (`bitcycling-v9`, network-first, precaches the PWA, landing page, vendor libraries and fonts for offline use).
+- **Self-hosted runtime:** Leaflet 1.9.4, jsQR 1.4.0, Three.js 0.160.0 and the Manrope / Space Grotesk fonts live in `vendor/` (licences included), so the app has no third-party CDN dependency. The only external requests are OpenStreetMap map tiles.
 - **Ride engine:** per-second tick; speed is a random walk (11–37 km/h) with a 3.5% chance of a short over-limit spike
   (limit +2…+9 km/h);
   in the simulation time is accelerated by `mult`; a route point is generated on every tick (`simPoint`).
@@ -457,9 +487,9 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
   template from outside (form fields, server state, localStorage) must go through
   `esc()`; attribute sinks use `escAttr()`, and image URLs use `safeUrl()`
   (data:image only). Never interpolate a raw value into a template.
-- **Strict CSP:** `script-src` has **no `'unsafe-inline'`** - there are no inline
-  `<script>` blocks and no inline event handlers anywhere. An injected `<script>` or
-  `on*=` markup is blocked by the policy even if an HTML-injection bug slipped in.
+- **Strict CSP:** `script-src 'self'` only - no `'unsafe-inline'` and no remote CDN origins;
+  there are no inline `<script>` blocks and no inline event handlers anywhere. An injected
+  `<script>` or `on*=` markup is blocked by the policy even if an HTML-injection bug slipped in.
   The CSP lives in HTML `<meta>` tags (and the same policy as a header in `server.js`).
 - **GitHub Pages limitation:** Pages sends **no custom headers** and ignores `_headers`,
   so on the Pages deployment only the meta CSP is enforced (no X-Frame-Options,

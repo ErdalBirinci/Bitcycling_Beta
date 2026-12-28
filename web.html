@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#059669" />
 <meta name="description" content="Bitcycling — pedal, earn BTCYC, turn it into real products. Get to know the app and view your earnings panel after logging in." />
 <title>Bitcycling — Pedal to Earn · Showcase &amp; User Panel</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+<link rel="stylesheet" href="vendor/fonts.css" />
 <link rel="stylesheet" href="web.css" />
 <style>
   #threeBgLanding{position:fixed;inset:0;width:100%;height:100%;z-index:0;background:#031613;display:block;pointer-events:none}
@@ -37,6 +37,7 @@
         <a href="#faq">FAQ</a>
       </nav>
       <div class="snav-cta">
+        <button class="btn btn-soft" type="button" data-lang-toggle aria-label="Language">TR</button>
         <a class="btn btn-soft" href="#login">Log in</a>
         <a class="btn btn-primary" href="index.html">Open the app</a>
       </div>
@@ -590,6 +591,7 @@
           <a href="#faq">FAQ</a>
           <a href="#login">User panel</a>
           <a href="index.html">Open the app</a>
+          <a href="privacy.html">Privacy policy</a>
         </div>
       </div>
       <div class="foot-note">© 2026 Bitcycling · This page is a showcase and a read-only user panel.
@@ -721,9 +723,10 @@
   </footer>
 </div>
 
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="vendor/three/three.min.js"></script>
 <script src="three-scene.js"></script>
 <script src="pixel-video.js"></script>
+<script src="i18n.js"></script>
 <script src="web.js"></script>
 </body>
 </html>
