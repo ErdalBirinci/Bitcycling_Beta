@@ -205,7 +205,7 @@ build number. Increase **Version** (`MARKETING_VERSION`) only for a new public r
 
 ### 7. Command-line archive and upload (optional)
 
-Useful for scripts or CI with signing secrets. Replace `YOURTEAMID` with your Team ID
+Useful for scripts or automated builds with signing secrets. Replace `YOURTEAMID` with your Team ID
 (App Store Connect → Membership → Team ID).
 
 ```bash
@@ -251,8 +251,8 @@ With `destination = upload` Xcode uploads straight to App Store Connect. To get 
 | Upload rejected: build number already used | Increment **Build** (step 4) and archive again. |
 | App still shows old content after sync | Run `npm run ios:sync`, then **Product → Clean Build Folder** and archive again. |
 
-Signing files belong in your Keychain, Apple account and CI secrets — never in this repository. The CI workflow
-`.github/workflows/ci.yml` only runs an unsigned simulator build on `macos-15` to catch compile errors; it cannot
+Signing files belong in your Keychain and your Apple account — never in this repository. This project has no
+CI workflow; run the unsigned simulator build locally on macOS with Xcode to catch compile errors. It cannot
 produce a signed archive or IPA.
 
 ## Web build + assets workflow

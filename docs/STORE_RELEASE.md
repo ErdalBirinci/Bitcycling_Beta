@@ -168,7 +168,7 @@ Dosyalar (hepsi CSP meta içerir, script içermez; `npm run build:www` ile paket
 ## 8. Gizlilik ve depo hijyeni
 
 - Repoda izlenen anahtar/sertifika yok: `npm run check:release` bunu doğrular. `.gitignore` artık `key.properties`, `*.p8`, `*.aab`, `*.apk` (debug APK hariç) dosyalarını da dışlar.
-- `android/key.properties`, yükleme anahtarı, App Store Connect API anahtarı (`.p8`), dağıtım sertifikası/provisioning dosyaları ve Play servis hesabı JSON'u repoya veya sohbete yazılmamalıdır. Gerekirse Freebuff proje sırları / CI sırları kullanılmalıdır.
+- `android/key.properties`, yükleme anahtarı, App Store Connect API anahtarı (`.p8`), dağıtım sertifikası/provisioning dosyaları ve Play servis hesabı JSON'u repoya veya sohbete yazılmamalıdır. Gerekirse Freebuff proje sırları (Settings → Project settings → Secrets) kullanılmalıdır.
 - `npm run check:release` hiçbir sır oluşturmaz, sır değerlerini yazdırmaz; yalnızca varlık ve yapılandırma kontrolü yapar.
 
 ## 9. Önerilen gönderim sırası

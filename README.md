@@ -42,7 +42,7 @@ npm run ios:sync          # → updates ios/App/App.xcodeproj (build on macOS wi
 The project ships native wrappers around the PWA via **Capacitor 9**:
 
 - **Android:** `android/` (Jetpack/AGP project, minSdk 26, targetSdk 37, Java 21). Default APK: **`releases/bitcycling-debug.apk`** (v1.0.0, debug-signed, install with `adb install -r releases/bitcycling-debug.apk`).
-- **iOS:** `ios/App/App.xcodeproj` (iOS 16+, Swift Package Manager, shared `App` scheme). Open in Xcode on macOS, pick a signing team and run/archive. A signed IPA cannot be produced on Linux — CI checks the simulator build on `macos-15`.
+- **iOS:** `ios/App/App.xcodeproj` (iOS 16+, Swift Package Manager, shared `App` scheme). Open in Xcode on macOS, pick a signing team and run/archive. A signed IPA cannot be produced on Linux — build the iOS Simulator target locally on macOS with Xcode to catch compile errors.
 - Bundle ID / Application ID: `app.bitcycling.mobile` · version `1.0.0`.
 - All runtime assets, fonts and libraries are bundled; only OpenStreetMap map tiles need the internet.
 - Native permissions: location and camera for GPS rides / QR scan / selfies, notifications, and photo library on iOS. `native.js` adds device notifications and the native share sheet for the ride summary card.
@@ -66,34 +66,28 @@ Full build, signing, permission and asset details: **[docs/MOBILE.md](docs/MOBIL
 | `releases/bitcycling-debug.apk` | Prebuilt, debug-signed Android APK (v1.0.0) |
 | `scripts/` + `package.json` | Build scripts: stage `www/`, icons, vendor refresh, Android/iOS sync |
 | `server.js` | Local preview server for development (4173) |
-| `.github/workflows/ci.yml` | CI: web tests + browser smoke test, Android APK build, iOS simulator build |
+
+All checks run locally with the `npm` scripts above (there is no CI workflow in this repository).
 
 ---
 
 ## Publishing on GitHub Pages
 
-The repository is **private** and Pages is intentionally **turned off** — free GitHub plans only support Pages
-on public repositories, and the site was cancelled on purpose. Everything (HTML/CSS/JS/manifest/service worker)
-already uses **relative paths**, so no code changes are ever needed for the `/<repo>/` sub-path.
+The repository is **public** and Pages is intentionally **turned off** on this repository — the site was
+cancelled on purpose. Everything (HTML/CSS/JS/manifest/service worker) already uses **relative paths**, so no
+code changes are ever needed for the `/<repo>/` sub-path.
 
-If you decide to publish later, follow this exact order. The one thing that broke the previous attempt was
-deleting the Pages site **while a `deploy` job was still running**: the deploy action polls the site for its
-status, every poll returns `404`, and after ~10 retries (≈ 5 minutes) it aborts with
-`Too many errors, aborting! Failed with status code: 404`.
+The project has **no GitHub Actions workflows**; all tests and builds run locally (see *Tests and mobile builds*).
+If you decide to publish on Pages later:
 
-1. Make the repository **public** (Settings → General → Visibility and access).
-2. Enable Pages from `main`, folder `/` (Settings → Pages → Deploy from a branch) and **wait for the first
+1. Enable Pages from `main`, folder `/` (Settings → Pages → Deploy from a branch) and **wait for the first
    build to finish** — the API must report `status: "built"` before you do anything else.
-3. Keep **`.nojekyll`** in the repo root (it is committed now and skips Jekyll processing).
-4. To take it down: **cancel any in-flight run first** (`POST /repos/<owner>/<repo>/actions/runs/<id>/cancel`),
-   wait until no `pages build and deployment` run is in progress, and only then delete the Pages site
-   (`DELETE /repos/<owner>/<repo>/pages`).
-5. Clean up afterwards: delete the leftover workflow runs and the `github-pages` deployment record so the
-   Actions tab stays free of red entries.
+2. Keep **`.nojekyll`** in the repo root (it is committed now and skips Jekyll processing).
+3. To take it down, delete the Pages site only when no Pages build is in progress (`DELETE /repos/<owner>/<repo>/pages`).
 
 ## Public demo mirror (for investors)
 
-This repository stays **private**; a public, deploy-only mirror carries the live demo:
+This repository is public; a separate, deploy-only mirror carries the live demo:
 
 - **Landing page (front door):** https://erdalbirinci.github.io/Bitcycling/
 - **PWA:** https://erdalbirinci.github.io/Bitcycling/app.html
