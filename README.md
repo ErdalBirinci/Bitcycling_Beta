@@ -41,7 +41,7 @@ npm run ios:sync          # → updates ios/App/App.xcodeproj (build on macOS wi
 
 The project ships native wrappers around the PWA via **Capacitor 9**:
 
-- **Android:** `android/` (Jetpack/AGP project, minSdk 26, targetSdk 37, Java 21). Default APK: **`releases/bitcycling-debug.apk`** (v1.0.0, debug-signed, install with `adb install -r releases/bitcycling-debug.apk`).
+- **Android:** `android/` (Jetpack/AGP project, minSdk 26, targetSdk 37, Java 21). Default APK: **`releases/bitcycling-debug.apk`** (v1.0.0, debug-signed, install with `adb install -r releases/bitcycling-debug.apk`). It was **rebuilt with the v6 UI** (7,141,250 bytes, SHA-256 `679faf280f39010c05bfa3470795f5d1257fae41d2769c8b98021feedfdf8b06`). Rebuild with `npm run android:apk` after any web change and copy the new APK over `releases/bitcycling-debug.apk`.
 - **iOS:** `ios/App/App.xcodeproj` (iOS 16+, Swift Package Manager, shared `App` scheme). Open in Xcode on macOS, pick a signing team and run/archive. A signed IPA cannot be produced on Linux — build the iOS Simulator target locally on macOS with Xcode to catch compile errors.
 - Bundle ID / Application ID: `app.bitcycling.mobile` · version `1.0.0`.
 - All runtime assets, fonts and libraries are bundled; only OpenStreetMap map tiles need the internet.
@@ -63,7 +63,7 @@ Full build, signing, permission and asset details: **[docs/MOBILE.md](docs/MOBIL
 | `vendor/` | Self-hosted Leaflet, jsQR, Three.js and fonts (SIL OFL) — no CDN needed, works offline |
 | `privacy.html` | Privacy policy page (linked from the landing footer) |
 | `android/` + `ios/` + `capacitor.config.json` + `assets/` | Native Android (APK) and iOS (Xcode) projects — see [docs/MOBILE.md](docs/MOBILE.md) |
-| `releases/bitcycling-debug.apk` | Prebuilt, debug-signed Android APK (v1.0.0) |
+| `releases/bitcycling-debug.apk` | Prebuilt, debug-signed Android APK (v1.0.0) — **rebuilt with the v6 UI**; 7,141,250 bytes, SHA-256 `679faf28…8b06` |
 | `scripts/` + `package.json` | Build scripts: stage `www/`, icons, vendor refresh, Android/iOS sync |
 | `server.js` | Local preview server for development (4173) |
 
@@ -130,7 +130,7 @@ live demo → technology → business model → market & competition → roadmap
 - Info: real first name, last name, email, phone (required, format-validated)
 - Selfie: profile photo from the camera or the gallery
 - 2FA: 6-digit code (demo code `240519`)
-- Access fee: one-time €1 card payment (the demo never charges a real card)
+- Access: no payment — the demo is free and step 4 shows “Demo access — no payment”
 - There is also an *Explore with demo data* quick sign-in and a regular (2FA-protected) sign-in.
 
 | Welcome screen | Sign-up · 1 of 4 steps |
@@ -138,8 +138,8 @@ live demo → technology → business model → market & competition → roadmap
 | <img src="docs/screenshots/23-app-auth.jpg" alt="Welcome screen" width="300"> | <img src="docs/screenshots/24-app-signup.jpg" alt="Sign-up — first of four steps" width="300"> |
 
 **2. Home**
-- BTCYC balance card + daily 100 km ring, `≈ €` equivalent
-- Stats: km today / BTCYC today / total km / QR bonus
+- BTCYC balance card + daily goal ring; the goal pill below shows the target and what is left (`Daily goal 25 km · 12.6 km left`, or `reached!`). Demo points have no cash value.
+- Stats: today distance / BTCYC today / total distance / QR bonus (distance in km or mi per Settings)
 - Ways to earn, recent activity, community leaderboard
 
 <p align="center">
@@ -148,17 +148,21 @@ live demo → technology → business model → market & competition → roadmap
 
 **3. Ride (the ride/earn core)**
 - **Source selection:** *Simulation* (1× / 60× / 600× time acceleration) or *Real GPS* (`watchPosition` + haversine)
+- Start / Finish buttons sit directly under the metrics, above the compact speed card; the map is 196 px high and the gauge is centred at ≤208 px
 - Live: distance, duration, **speedometer** (0–50 km/h needle gauge), eligible km, avg. speed, route animation
-- **40 km/h limit:** a red alert the moment it is exceeded, that segment does not count toward BTCYC, and a violation is logged
+- **GPS auto-pause:** below 1.5 km/h (or when fixes stop) the status shows “Auto-paused · waiting for movement” and the clock stops; it resumes on movement
+- **40 km/h limit:** a vibration + short tone warns above 36 km/h and marks the violation above 40 km/h; that segment does not count toward BTCYC and a violation is logged
 - **Daily 100 km limit**, automatic credit of 1 BTCYC every 20 km (confetti + toast)
-- Finish → ride summary modal (km, duration, avg. speed, eligible km)
+- Finish → ride summary modal (km, duration, avg. speed, eligible km, max speed) and a **Personal records** card (longest ride, fastest average, top speed)
+- Ride detail shows the max speed; the share card PNG now draws the route preview
 
 | Live ride · speedometer | Ride completed |
 |---|---|
 | <img src="docs/screenshots/21-app-ride.jpg" alt="Ride screen with map and speedometer" width="300"> | <img src="docs/screenshots/22-app-ride-summary.jpg" alt="Ride completed summary modal" width="300"> |
 
 **4. Market**
-- Category chips + search, 16 products, store tags
+- Category chips + search, 16 products, store tags, compact one-line demo notice
+- Each card has one price button: `Buy · 14.00 BTCYC` (or `Details · 14.00 BTCYC` when the balance is too low)
 - BTCYC redemption confirmation → balance drops, an order is created, redemption history
 - If the balance is insufficient, a "Go ride" prompt appears
 - Store rental pitch (B2B revenue model for brands)
@@ -169,7 +173,8 @@ live demo → technology → business model → market & competition → roadmap
 
 **5. Events**
 - City-based QR scanning → 1–5 BTCYC bonus (10 codes per day)
-- Bitcycling Bike Fest (2× per year) registration flow
+- Manual event-code entry (`Event code` + `Use code`) for when the camera is unavailable; “Codes today: X / 10 · Y left” counter and a **Scanned codes** history (code, city, time, bonus)
+- Bitcycling Bike Fest (2× per year): tapping the card opens a detail modal (date, route, prize pool, riders) with the registration button
 - 3 competitions: longest distance, most QR scans, social media share
 - Monthly leaderboard (the user's row highlighted)
 
@@ -183,7 +188,7 @@ live demo → technology → business model → market & competition → roadmap
   - Security: sending to your own wallet, an unknown address, insufficient balance and a wrong 2FA code are all blocked.
   - On the success screen: **transaction no (TRX-xxxx)**, the amount sent and the remaining balance.
 - **Get my address:** incoming transfers via your own wallet code + QR.
-- Balance / earned / spent / ≈ €, ride-km-QR summaries
+- Balance / earned / spent cards, one “demo points · no cash value” note, ride-km-QR summaries (no real-value cell)
 - Filterable transaction ledger (earnings / spending / bonus / **transfer**); outgoing `↗` and incoming `↙` movements are shown separately
 
 <p align="center">
@@ -191,10 +196,9 @@ live demo → technology → business model → market & competition → roadmap
 </p>
 
 **7. Profile & security**
-- Verification badges, 2FA on/off, speed violation history, selfie update
-- **Devices and sessions:** active session list, remote sign-out
-- **Daily transfer limit** (100 BTCYC/day) indicator and a mandatory check on send
-- Stats, `€1 access` payment, data-sharing consent, theme (light/dark), settings, reset/sign out
+- **Settings is the first section:** earning notifications, daily ride reminder, browser notifications, daily goal, language, theme (System / Light / Dark), text size (Standard / Large), high contrast, distance units (km / mi), privacy policy, reset, log out
+- Verification badges, 2FA on/off, speed violation history, selfie update and **Devices and sessions** are grouped under **Demo details** at the bottom
+- Stats, access, data-sharing consent and daily transfer limit follow under *Access*
 
 <p align="center">
   <img src="docs/screenshots/20-app-profile.jpg" alt="Profile — verification, security and devices" width="300">
@@ -429,6 +433,45 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 
 ---
 
+## v6 — UI refresh & flow improvements
+
+**Visual**
+- **Bottom content no longer hides under the tab bar:** the scroll area gets extra bottom space (`126 px + safe area`).
+- **Top bar fits small phones:** at ≤430 px the balance chip drops its unit, icon buttons shrink to 36 px and the subtitle hides; a permanent **DEMO** chip sits next to the logo. At ≤380 px the title, chip and buttons shrink further so “Bitcycling” is not truncated.
+- **Home:** daily-goal pill under the balance (`Daily goal 25 km · 12.6 km left` / `reached!`); stat labels are now “today distance” / “total distance”.
+- **Ride:** Start / Finish sit right under the metrics; map 196 px, gauge ≤208 px, so controls and gauge fit the first screen.
+- **Market:** compact demo strip, larger rounded icon tiles, one price button per card (`Buy · 14.00 BTCYC` / `Details · 14.00 BTCYC`).
+- **Wallet:** “Real value” cell removed; one “demo points · no cash value” note; compact address card.
+- **Profile:** Settings first; security, avatar and devices under *Demo details* at the bottom.
+- **Events:** QR counter, manual code entry, and a scanned-codes list under the QR panel.
+
+**New / changed behaviour**
+- **Onboarding:** first step states “This is a demo — no real payments, products or rewards”; the last step says camera, location and notifications are asked only when used.
+- **GPS auto-pause:** below 1.5 km/h (or when fixes stop) the ride shows “Auto-paused · waiting for movement”, the clock stops and resumes on movement.
+- **Speed alerts:** above 36 km/h a vibration + short tone warns once (`Approaching the speed limit`); above 40 km/h a second cue marks the violation. Audio follows device volume / silent mode.
+- **Ride records:** *Personal records* card (longest ride, fastest average, top speed); `maxSpeed` is saved per ride and shown in the ride detail. Older seed rides show “Not recorded yet”.
+- **Share card:** route preview drawn in the top-right corner of the summary PNG.
+- **QR events:** manual event-code entry, “Codes today: X / 10 · Y left” counter, *Scanned codes* history (last 30: code, city, time, bonus).
+- **Bike Fest detail:** tapping the Fest card opens a modal with date, route, prize pool and riders plus the registration button.
+- **Badges:** locked badges show progress (`62/250`, `6/10`).
+- **Settings:**
+  - *Daily ride reminder* — local notification when the app opens if today’s goal is still open (one per day).
+  - *Earning notifications* now really gate earning/bonus notifications.
+  - *Theme* — System / Light / Dark; “System” follows the device setting.
+  - *Text size* — Standard / Large (`html[data-textsize]`).
+  - *High contrast* — stronger borders and text (`html[data-contrast]`).
+  - *Distance units* — km or mi for distances (goal, home stats, ride, history, records); speed and reward rules stay in km.
+- **Empty states:** records and QR history have their own guidance.
+
+**Verification**
+- `npm test` → 98 PASS / 0 FAIL, static i18n 8 PASS / 0 FAIL; `node test-i18n.js` → 33 PASS / 0 FAIL (0 missing translations); `node test-smoke.js` → 34 PASS / 0 FAIL; `npm run check:release` → 42 PASS / 0 FAIL / 6 PENDING (legal placeholders).
+- The new flows (goal pill, mile units, manual QR + history, Fest modal, badge progress, settings toggles, reminder) were exercised in Chromium; console was error-free.
+- Store screenshots (`npm run store:assets`) were **regenerated** with the new UI (24 screenshots, 3 feature graphics, icon).
+- `releases/bitcycling-debug.apk` was **rebuilt with the v6 UI** (`npm run android:apk`): the new `index.html`/`app.js` are inside the APK (checked: `heroGoal`, `demo-chip`, `qrManual`, `rideRecords`, `maxSpeed`, `applyDisplaySettings`); 7,141,250 bytes, SHA-256 `679faf280f39010c05bfa3470795f5d1257fae41d2769c8b98021feedfdf8b06`. The APK was not installed on a phone or emulator in this session.
+- Not verified: real phone (camera, GPS auto-pause, vibration/audio), release signing, iOS build.
+
+---
+
 ## Business rules (exact match with the project file)
 
 | Rule | Implementation |
@@ -438,7 +481,7 @@ app up top, a sign-in card at the bottom — once you sign in, the page turns in
 | 40 km/h speed limit | Over-limit segment does not count as `eligible` + violation log |
 | Repeated violation → suspension | Ride stops on the 3rd violation + full-screen suspension, appeal flow |
 | Real info + selfie + 2FA | Mandatory step in the sign-up flow |
-| €1 app fee | 4th step of the sign-up flow |
+| Free demo access | 4th sign-up step shows “Demo access — no payment” (no card, no fee) |
 | QR events (city/country) | 1–5 BTCYC, 10 codes per day; real camera scanning |
 | Bike Fest (2× per year) | Event card + registration |
 | Competition prizes | Distance / QR / social prizes |

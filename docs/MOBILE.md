@@ -51,6 +51,11 @@ npm run android:apk
 `npm run android:apk` stages `www/` and runs `npx cap sync android`, then `./gradlew assembleDebug`.
 A prebuilt debug APK is also kept in `releases/` for quick installation (see below).
 
+> The prebuilt `releases/bitcycling-debug.apk` was rebuilt with the v6 UI (`npm run android:apk`); it is
+> 7,141,250 bytes with SHA-256 `679faf280f39010c05bfa3470795f5d1257fae41d2769c8b98021feedfdf8b06`. After any web
+> change, run `npm run android:apk` and copy `android/app/build/outputs/apk/debug/app-debug.apk` over
+> `releases/bitcycling-debug.apk`.
+
 Open the project in Android Studio instead:
 
 ```bash
@@ -278,6 +283,22 @@ are not packaged.
   denied by default; the app then leaves the foreground and no notification is posted.
 - **Share sheet:** closing the OS share sheet rejects with “Share canceled”. `native.js` treats that as a normal
   cancel, so the user does not see a false “Sharing is not available on this device” message.
+- **GPS auto-pause (v6):** when the GPS speed stays below 1.5 km/h or fixes stop arriving, the ride status shows
+  “Auto-paused · waiting for movement” and the clock stops; it resumes by itself when movement or fixes return.
+  No “Auto-paused” state is used in simulation mode.
+- **Speed alerts (v6):** above 36 km/h the app vibrates and plays a short tone once; above 40 km/h a second cue
+  marks the violation. Audio uses WebAudio, so it follows the device volume and silent mode; vibration uses the
+  standard Web Vibration API (may be ignored on devices that block it). The screen wake lock stays active during
+  the ride.
+- **Display settings (v6):** Theme (System / Light / Dark), Text size (Standard / Large), High contrast and distance
+  units (km / mi) are saved in `localStorage` and applied on the next launch. “System” follows the OS dark-mode
+  setting. Speed and reward rules always stay in km and km/h.
+- **Daily reminder (v6):** when enabled, one local notification is posted the first time the app opens each day
+  while today’s goal is still open. It is not scheduled in the background while the app is closed.
+- **QR manual code & history (v6):** the event code can be typed when the camera is unavailable; the last 30 scans
+  (code, city, time, bonus) are kept on the device. No code is sent anywhere.
+- **Ride records & share card (v6):** max speed is stored per ride; the share card PNG draws a route preview.
+  Device share sheet behaviour is unchanged (Filesystem + Share on native, Web Share/download on the web).
 
 ## Permissions
 

@@ -392,7 +392,7 @@ a.row-item{text-decoration:none;color:inherit}
 .coin{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:linear-gradient(135deg,#FCD34D,#F59E0B);color:#4A2C05;font-size:.66rem;font-weight:900}
 .coin.big{width:30px;height:30px;font-size:1rem;box-shadow:0 5px 12px rgba(217,119,6,.35)}
 
-.views{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px calc(96px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+.views{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px calc(126px + env(safe-area-inset-bottom));scroll-behavior:smooth}
 .view{display:none}
 .view.is-active{display:block;animation:viewIn .36s cubic-bezier(.2,.8,.2,1)}
 @keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
@@ -1062,3 +1062,84 @@ a.row-item{text-decoration:none;color:inherit}
   border:1px solid var(--line)}
 .rank.top3{background:var(--primary-soft);border-color:rgba(5,150,105,.3);color:var(--primary-600)}
 .rank.crown{background:linear-gradient(135deg,#FBBF24,#D97706);border-color:#D97706;color:#fff}
+
+/* ============================================================
+   v3 — UI refinements: compact chrome, goal hint, new blocks
+   ============================================================ */
+/* top bar: keep the bell inside the frame on small phones */
+.topbar-left{min-width:0;flex:1}
+.topbar-title{min-width:0}
+.topbar-title b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{flex:none;gap:6px}
+.demo-chip{flex:none;padding:3px 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary-600);font-size:.6rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;border:1px solid rgba(5,150,105,.22)}
+@media (max-width:430px){
+  .topbar{padding-left:12px;padding-right:12px;gap:8px}
+  .topbar-left{gap:8px}
+  .mini-logo{width:34px;height:34px;border-radius:11px}
+  .mini-logo svg{width:20px;height:20px}
+  .topbar-title b{font-size:.92rem}
+  .topbar-title small{display:none}
+  .balance-chip{padding:7px 9px;font-size:.8rem;gap:4px}
+  .balance-chip .unit{display:none}
+  .icon-btn{width:36px;height:36px;border-radius:12px}
+  .icon-btn svg{width:18px;height:18px}
+  .icon-btn .dot{top:7px;right:7px}
+}
+
+/* home: daily goal hint */
+.hero-goal{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#D1FAE5;font-size:.76rem;font-weight:800}
+.hero-actions{margin-top:14px}
+
+/* ride: compact gauge, controls right under the metrics */
+.gauge{max-width:224px;margin:0 auto}
+.ride-auto{text-align:center;margin-top:2px}
+.ride-controls{margin-top:14px}
+
+/* market: compact demo strip, richer product tile */
+.promo-compact{align-items:center;gap:10px;padding:10px 13px;margin-top:12px;border-radius:16px}
+.promo-compact .promo-tag{margin-bottom:0;flex:none}
+.promo-compact p{flex:1;margin:0;font-size:.76rem;line-height:1.4}
+.promo-compact .promo-ico{font-size:1.3rem;flex:none}
+.p-img{height:112px;background:linear-gradient(150deg,#EAF5EF,#DDEDE4 55%,#F4FAF7)}
+.p-img .ico{width:2.6rem;height:2.6rem;padding:11px;border-radius:18px;background:rgba(255,255,255,.72);box-shadow:0 8px 18px rgba(11,27,22,.08);box-sizing:border-box}
+.p-btn{font-variant-numeric:tabular-nums}
+
+/* events: QR today counter, manual code entry */
+.qr-today{margin-top:10px;font-size:.8rem;font-weight:800;color:var(--primary-600)}
+.qr-manual{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:12px;text-align:left}
+.qr-manual .field{margin-bottom:0}
+.qr-manual .btn{padding:13px 14px;white-space:nowrap}
+
+/* wallet: simpler cards */
+.wallet-meta{grid-template-columns:repeat(2,1fr)}
+.wallet-note{position:relative;z-index:1;margin:-8px 0 14px;font-size:.76rem;font-weight:800;color:#6EE7B7}
+.addr-card{padding:14px}
+.addr-code{font-size:1.06rem;padding:10px 12px;margin:8px 0 6px}
+.addr-note{margin-bottom:10px}
+.addr-actions{grid-template-columns:1fr 1fr;gap:8px}
+.addr-actions .btn{padding:11px 10px;font-size:.86rem}
+
+/* settings: 3-way theme, compact segments */
+#themeSeg{grid-template-columns:repeat(3,1fr);width:196px}
+.seg-mini.two{width:150px}
+
+/* accessibility display settings */
+html[data-textsize="large"]{font-size:18px}
+html[data-contrast="high"]{--muted:#3A4C45;--line:rgba(11,27,22,.26);--line-strong:rgba(11,27,22,.75);--track:rgba(11,27,22,.18)}
+html[data-contrast="high"][data-theme="dark"]{--muted:#B9CCC4;--line:rgba(255,255,255,.3);--line-strong:rgba(255,255,255,.8);--track:rgba(255,255,255,.26)}
+@media (max-width:380px){
+  .topbar-left{gap:6px}
+  .topbar-title b{font-size:.84rem}
+  .demo-chip{padding:3px 6px;font-size:.54rem}
+  .balance-chip{padding:6px 8px;font-size:.78rem}
+  .icon-btn{width:34px;height:34px}
+  .topbar-right{gap:5px}
+}
+/* ride screen: fit map + metrics + controls + gauge on one screen */
+.ride-map{height:196px}
+.metric{padding:11px 10px}
+.metric b{font-size:1.28rem}
+.ride-controls{margin-top:10px;gap:8px}
+.ride-controls .btn-xl{padding:14px 16px}
+.speed-card{padding:14px}
+.gauge{max-width:208px}

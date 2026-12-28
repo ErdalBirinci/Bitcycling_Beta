@@ -37,7 +37,7 @@ Kaynaklar: [Apple App Review Guidelines](https://developer.apple.com/app-store/r
 6. **Hukuki sayfalar:** yer tutucuları doldur, hukukçu incelemesi yap, herkese açık HTTPS adresinde yayımla.
 7. **Görselleri yenile:** arayüz düzeltildikten sonra `npm run store:assets` ile ekran görüntülerini yeniden üret; eski "11,00 € değerinde" görüntüsü mağazada kullanılmamalı.
 
-> Not: 1–3. adımlar uygulandı ve ekran görüntüleri `npm run store:assets` ile yeniden üretildi. Kalan adımlar (4–6: ilk açılış demo bildirimi, mağaza formlarının son kontrolü, hukuki sayfa yer tutucuları) public listelemeden önce tamamlanmalıdır.
+> Not: 1–4. adımlar uygulandı (4: ilk açılış tanıtımının ilk adımı artık “Bu bir demo — gerçek ödeme, ürün veya ödül yok”) ve ekran görüntüleri v6 arayüzüyle `npm run store:assets` ile yeniden üretildi. Kalan adımlar (5–6: mağaza formlarının son kontrolü, hukuki sayfa yer tutucuları) public listelemeden önce tamamlanmalıdır.
 
 ## 2. Paket durumu (özet)
 
@@ -45,15 +45,35 @@ Kaynaklar: [Apple App Review Guidelines](https://developer.apple.com/app-store/r
 |---|---|---|
 | Android release imzalama | **Hazır iskelet; anahtar bekliyor** | `android/app/build.gradle`, `android/key.properties.example` |
 | iOS imzalama | **Ekip ID'si ve macOS/Xcode bekliyor** | `ios/App/App.xcodeproj/project.pbxproj` |
-| Mağaza görselleri | **Hazır (demo arayüzü)** | `store/android/*`, `store/ios/screenshots/*` |
+| Mağaza görselleri | **Hazır (v6 arayüzü; `npm run store:assets` ile yenilendi)** | `store/android/*`, `store/ios/screenshots/*` |
 | Mağaza açıklamaları (TR/EN) | **Hazır; URL/e-posta yer tutuculu** | `store/listing/{tr,en}.json` ve `.md` |
 | Data Safety / App Privacy / yaş derecelendirme | **Hazır** | `store/forms/*.md` |
 | Hukuki sayfa taslakları | **Hazır taslak; yer tutucu + hukukçu incelemesi bekliyor** | `privacy.html`, `privacy-tr.html`, `terms.html`, `kvkk.html` |
 | Uygulama içi gizlilik bağlantısı | **Eklendi** (Profil → Privacy policy → `privacy.html`) | `index.html`, `i18n.js`, `styles.css` |
 | Gerçek AAB / IPA | **Yok** | `npm run check:release` |
+| Debug APK (`releases/bitcycling-debug.apk`) | **Hazır; v6 arayüzüyle yeniden derlendi** (7.141.250 B, SHA-256 `679faf28…8b06`) | `npm run android:apk` |
 | Public yayın kararı | **Seçenek A önerilir; B şartlı; C backend ister** | Bu belge |
 
 Durum kontrolü: `npm run check:release` (0 = hazır, 2 = yalnızca sahip işlemleri bekliyor, 1 = yapılandırma/depo eksiği).
+
+### v6 arayüz ve akış yenilemesi (mağaza notları için)
+
+- **Görsel:** alt menü taşması giderildi; üst çubuk küçük telefonlara sığar ve kalıcı **DEMO** etiketi taşır;
+  ana sayfada günlük hedef satırı (`Günlük hedef 25 km · 12.6 km kaldı`); sürüş düğmeleri ölçümlerin altında;
+  pazar şeridi kompakt, ürün kartlarında tek fiyat düğmesi (`Al · 14.00 BTCYC` / `Detay · 14.00 BTCYC`);
+  cüzdanda “gerçek değer” hücresi yok; profilde Ayarlar üstte, güvenlik/cihazlar “Demo ayrıntıları” altında.
+- **Akış:** ilk açılışta demo bildirimi; GPS otomatik duraklatma; 36 km/s uyarı ve 40 km/s ihlal için
+  titreşim + kısa ses; kişisel rekorlar ve sürüşte en yüksek hız; paylaşım kartında rota önizlemesi;
+  elle QR kodu girme, günlük QR sayacı ve taranan kodlar geçmişi; şenlik detay penceresi;
+  kilitli rozetlerde ilerleme; günlük sürüş hatırlatması; tema (Sistem/Açık/Koyu), yazı boyutu (Standart/Büyük),
+  yüksek karşıtlık ve mesafe birimi (km/mil).
+- **Mağaza metni/inceleme notu:** yeni özellikler (km/mil, yazı boyutu, yüksek karşıtlık, elle etkinlik kodu,
+  QR geçmişi, sürüş hatırlatması) listede ve inceleme notlarında istenirse `store/listing/*.json` ve
+  `store/forms/review-notes.md` güncellenmeli; mevcut metinler bu yenilemeden sonra da geçerlidir.
+- **Debug APK:** `releases/bitcycling-debug.apk` v6 arayüzüyle yeniden derlendi (7.141.250 B, SHA-256
+  `679faf280f39010c05bfa3470795f5d1257fae41d2769c8b98021feedfdf8b06`); APK içindeki `index.html`/`app.js`
+  yeni arayüzü içeriyor. Web değişikliğinden sonra `npm run android:apk` ile yeniden derlenip aynı dosya üzerine
+  kopyalanmalıdır. Mağaza ekran görüntüleri de v6 arayüzüyle yenilendi.
 
 ## 3. Android release imzalama ve AAB
 
@@ -185,10 +205,12 @@ Dosyalar (hepsi CSP meta içerir, script içermez; `npm run build:www` ile paket
 
 Doğrulandı:
 - `npm run check:release` ile imzalama yapılandırması, `.gitignore`, sürüm/SDK, görsel dosyaları ve boyutları (sharp ile okundu), metin karakter sınırları, hukuki sayfaların varlığı/CSP'si ve kalan yer tutucular.
-- `npm run store:assets` ile 24 ekran görüntüsü (1080×2400 ve 1320×2868), 3 öne çıkan görsel (1024×500) ve 512×512 alfa PNG ikon üretildi; birkaç görsel gözle kontrol edildi.
-- Testler: `npm run test` (pixel + güvenlik + i18n statik), `node test-smoke.js`, isteğe bağlı tam i18n tarayıcı testi (`node test-i18n.js`). Sonuçlar çalıştırma çıktısında.
+- `npm run store:assets` ile 24 ekran görüntüsü (1080×2400 ve 1320×2868), 3 öne çıkan görsel (1024×500) ve 512×512 alfa PNG ikon **v6 arayüzüyle** üretildi; bazı görseller gözle kontrol edildi.
+- Testler: `npm test` 98 PASS / 0 FAIL (statik i18n 8 PASS), `node test-i18n.js` 33 PASS / 0 FAIL (0 eksik çeviri), `node test-smoke.js` 34 PASS / 0 FAIL; yeni akışlar (hedef satırı, mil birimi, elle QR + geçmiş, şenlik detayı, rozet ilerlemesi, ayarlar, hatırlatma) Chromium'da denendi, konsol hatası yok.
 
 Doğrulanamadı / bu makinede yapılamadı:
+- Debug APK, v6 arayüzüyle yeniden derlendi ve içeriği doğrulandı; bu makinede gerçek cihaza/emülatöre kurulup açılmadı.
+- Gerçek telefon testi (gerçek kamera, GPS otomatik duraklatma, titreşim/ses uyarıları).
 - Release AAB derlemesi ve imza doğrulaması (yükleme anahtarı yok; oluşturulmadı).
 - iOS Archive/IPA, imzalama, TestFlight yüklemesi (macOS + Xcode + Apple Developer ekibi yok).
 - 16 KB sayfa boyutu uyumu (AAB/APK üretilmeden ölçülemez).

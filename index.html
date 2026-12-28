@@ -158,6 +158,7 @@
             <b>Bitcycling</b>
             <small id="topbarSub">Sustainable riding</small>
           </div>
+          <span class="demo-chip">Demo</span>
         </div>
         <div class="topbar-right">
           <button class="balance-chip" data-nav="wallet" aria-label="Balance">
@@ -200,6 +201,7 @@
                 <div class="ring-text"><b id="ringKm">0</b><small><span id="ringGoal">/ 25 km</span><span class="ring-of">of today</span></small></div>
               </div>
             </div>
+            <div class="hero-goal" id="heroGoal">Daily goal 25 km · 0 km left</div>
             <div class="hero-actions">
               <button class="btn btn-light btn-lg" data-nav="ride">Start riding</button>
               <button class="btn btn-glass" id="qrQuickBtn">Scan QR</button>
@@ -207,9 +209,9 @@
           </div>
 
           <div class="stat-grid">
-            <div class="stat-card"><span class="stat-ico green" data-ico="route"></span><b id="statTodayKm">0.0</b><small>today km</small></div>
+            <div class="stat-card"><span class="stat-ico green" data-ico="route"></span><b id="statTodayKm">0.0</b><small>today distance</small></div>
             <div class="stat-card"><span class="stat-ico gold" data-ico="coin"></span><b id="statTodayEarn">0</b><small>today BTCYC</small></div>
-            <div class="stat-card"><span class="stat-ico blue" data-ico="chart"></span><b id="statTotalKm">0</b><small>total km</small></div>
+            <div class="stat-card"><span class="stat-ico blue" data-ico="chart"></span><b id="statTotalKm">0</b><small>total distance</small></div>
             <div class="stat-card"><span class="stat-ico pink" data-ico="ticket"></span><b id="statQr">0</b><small>QR bonus</small></div>
           </div>
 
@@ -287,11 +289,17 @@
           <div class="ride-metrics">
             <div class="metric metric-wide">
               <small>Distance</small>
-              <b><span id="rideKm">0.00</span><i>km</i></b>
+              <b><span id="rideKm">0.00</span><i id="rideKmUnit">km</i></b>
             </div>
             <div class="metric"><small>Time</small><b id="rideTime">00:00</b></div>
             <div class="metric"><small>Eligible km</small><b><span id="rideEligible">0.00</span></b></div>
             <div class="metric"><small>Avg speed</small><b><span id="rideAvg">0</span><i>km/h</i></b></div>
+          </div>
+
+          <div class="ride-controls">
+            <button class="btn btn-primary btn-xl" id="rideToggle">Start ride</button>
+            <button class="btn btn-soft btn-xl" id="rideFinish" disabled>Finish and claim earnings</button>
+            <p class="field-hint ride-auto" id="rideAutoNote" hidden>Auto-paused · waiting for movement</p>
           </div>
 
           <div class="speed-card" id="speedCard">
@@ -321,6 +329,7 @@
             <div class="bar"><div class="bar-fill" id="limitFill"></div></div>
             <div class="limit-row sub"><span>Earned today</span><span><b id="limitEarn">0</b> BTCYC</span></div>
             <div class="limit-row sub"><span>Next credit</span><span id="nextCredit">20.00 km</span></div>
+            <div class="limit-row sub"><span>Earning rate</span><span>20 km = 1 BTCYC</span></div>
           </div>
 
           <div class="panel">
@@ -337,11 +346,6 @@
             <p class="field-hint" id="sourceHint">Simulation speeds up time; speed values are validated in real time against the 40 km/h limit.</p>
           </div>
 
-          <div class="ride-controls">
-            <button class="btn btn-primary btn-xl" id="rideToggle">Start ride</button>
-            <button class="btn btn-soft btn-xl" id="rideFinish" disabled>Finish and claim earnings</button>
-          </div>
-
           <div class="panel panel-tint">
             <b>Rules</b>
             <ul class="rule-list">
@@ -351,6 +355,9 @@
               <li>Collecting balance through multiple accounts leads to a permanent ban.</li>
             </ul>
           </div>
+
+          <div class="section-head"><h3>Personal records</h3></div>
+          <div class="list-card" id="rideRecords"></div>
 
           <div class="section-head"><h3>Ride history</h3><span class="badge badge-green" id="rideCount">4 rides</span></div>
           <div class="searchbar">
@@ -387,12 +394,9 @@
             <button class="chip" data-cat="technology">Technology</button>
           </div>
 
-          <div class="promo" data-cat-jump="bike">
-            <div class="promo-text">
-              <span class="promo-tag">Demo feature</span>
-              <b>Demo market</b>
-              <p>Stores and products here are sample data. Trades are simulated with virtual BTCYC points; nothing is shipped or delivered.</p>
-            </div>
+          <div class="promo promo-compact" data-cat-jump="bike">
+            <span class="promo-tag">Demo feature</span>
+            <p>Demo market — sample products; trades are simulated, nothing ships.</p>
             <span class="promo-ico" data-ico="store"></span>
           </div>
 
@@ -428,10 +432,18 @@
               <button class="btn btn-soft btn-lg" id="qrCamBtn"><i data-ico="camera"></i> Scan with camera</button>
             </div>
             <p class="field-hint">Each successful scan gives a bonus of 1–5 BTCYC. A maximum of 10 codes per day.</p>
+            <p class="qr-today" id="qrToday"></p>
+            <div class="qr-manual">
+              <label class="field"><span>Event code</span><input id="qrManual" placeholder="e.g. IST-2026" autocomplete="off" /></label>
+              <button class="btn btn-soft" id="qrManualBtn">Use code</button>
+            </div>
           </div>
 
+          <div class="section-head"><h3>Scanned codes</h3><span class="badge badge-green" id="qrHistoryCount">0</span></div>
+          <div class="list-card" id="qrHistory"></div>
+
           <div class="section-head"><h3>Bitcycling Bike Fest</h3><span class="badge badge-gold">2× a year</span></div>
-          <article class="fest-card">
+          <article class="fest-card" data-fest-open>
             <div class="fest-top">
               <div>
                 <span class="fest-tag">Spring Tour · May 18</span>
@@ -486,10 +498,10 @@
           <div class="wallet-card">
             <span class="wallet-label">Total balance</span>
             <div class="wallet-value"><span class="coin big">₿</span><b id="walletBalance">0.00</b></div>
+            <p class="wallet-note">demo points · no cash value</p>
             <div class="wallet-meta">
               <div><small>Total earned</small><b id="walletEarned">0.00</b></div>
               <div><small>Spent</small><b id="walletSpent">0.00</b></div>
-              <div><small>Real value</small><b id="walletFiat">None (demo)</b></div>
             </div>
           </div>
 
@@ -499,7 +511,7 @@
               <button class="btn btn-link btn-sm" id="copyAddr">Copy</button>
             </div>
             <div class="addr-code" id="walletAddr">BCYC-••••-••••</div>
-            <p class="addr-note">Demo wallet code. It exists only on this device; no real transfers are possible.</p>
+            <p class="addr-note">Demo wallet code · stored only on this device.</p>
             <div class="addr-actions">
               <button class="btn btn-primary" id="sendBtn">Send transfer</button>
               <button class="btn btn-soft" id="receiveBtn">Show demo code</button>
@@ -540,32 +552,44 @@
             </div>
           </div>
 
-          <div class="section-head"><h3>Account security</h3></div>
+          <div class="section-head"><h3>Settings</h3></div>
           <div class="list-card">
-            <div class="row-item">
-              <div><b>Two-factor authentication</b><small>Demo code only, no SMS</small></div>
-              <label class="switch"><input type="checkbox" id="toggle2fa" checked /><i></i></label>
+            <div class="row-item"><div><b>Earning notifications</b><small>Alert me when BTCYC is credited</small></div>
+              <label class="switch"><input type="checkbox" id="toggleNotify" checked /><i></i></label></div>
+            <div class="row-item"><div><b>Daily ride reminder</b><small>Remind me when today's goal is still open</small></div>
+              <label class="switch"><input type="checkbox" id="toggleReminder" /><i></i></label></div>
+            <button class="row-item row-btn" id="osNotifBtn"><div><b>Browser notifications</b><small id="osNotifState">Off - get alerts even when the app is closed</small></div><span class="row-ico" data-ico="bell"></span></button>
+            <div class="row-item"><div><b>Daily goal</b><small>Your personal target (limit stays 100 km)</small></div><span class="mono muted" id="dailyGoalVal">25 km</span></div>
+            <button class="row-item row-btn" id="langRow"><div><b>Language</b><small>Interface language</small></div><span class="mono muted" id="langVal">EN</span></button>
+            <div class="row-item"><div><b>Theme</b><small>Light / dark appearance</small></div>
+              <div class="seg seg-mini" id="themeSeg">
+                <button data-theme-set="system">System</button>
+                <button data-theme-set="light">Light</button>
+                <button data-theme-set="dark">Dark</button>
+              </div>
             </div>
-            <div class="row-item">
-              <div><b>Speed violation history</b><small id="violationText">No violations — clean</small></div>
-              <span class="pill pill-green" id="violationPill">Clean</span>
+            <div class="row-item"><div><b>Text size</b><small>Larger text for easier reading</small></div>
+              <div class="seg seg-mini two" id="textSeg">
+                <button data-text-set="normal" class="is-on">Standard</button>
+                <button data-text-set="large">Large</button>
+              </div>
             </div>
-            <div class="row-item">
-              <div><b>Multi-account check</b><small>Not checked in this demo</small></div>
-              <span class="pill pill-green">Demo only</span>
+            <div class="row-item"><div><b>High contrast</b><small>Stronger borders and text for easier reading</small></div>
+              <label class="switch"><input type="checkbox" id="toggleContrast" /><i></i></label></div>
+            <div class="row-item"><div><b>Distance units</b><small>Kilometres or miles in the app</small></div>
+              <div class="seg seg-mini two" id="unitsSeg">
+                <button data-unit-set="km" class="is-on">km</button>
+                <button data-unit-set="mi">mi</button>
+              </div>
             </div>
-            <div class="row-item">
-              <div><b>Demo avatar</b><small>Optional image, stored on this device</small></div>
-              <label class="btn btn-soft btn-sm">Upload<input type="file" id="profileSelfie" accept="image/*" hidden /></label>
-            </div>
+            <a class="row-item row-btn" id="privacyLink" href="privacy.html" target="_blank" rel="noopener"><div><b>Privacy policy</b><small>How your data is handled</small></div><span class="row-ico" data-ico="shield"></span></a>
+            <button class="row-item row-btn" id="resetBtn"><div><b class="danger">Reset demo data</b><small>Deletes all progress</small></div><span>↺</span></button>
+            <button class="row-item row-btn" id="logoutBtn"><div><b>Log out</b><small>Sign out</small></div><span class="row-ico" data-ico="power"></span></button>
           </div>
-
-          <div class="section-head"><h3>Devices and sessions</h3></div>
-          <div class="list-card" id="sessionList"></div>
 
           <div class="section-head"><h3>Statistics</h3></div>
           <div class="stat-grid">
-            <div class="stat-card"><span class="stat-ico green" data-ico="route"></span><b id="pTotalKm">0</b><small>total km</small></div>
+            <div class="stat-card"><span class="stat-ico green" data-ico="route"></span><b id="pTotalKm">0</b><small>total distance</small></div>
             <div class="stat-card"><span class="stat-ico gold" data-ico="coin"></span><b id="pTotalEarn">0</b><small>total BTCYC</small></div>
             <div class="stat-card"><span class="stat-ico blue" data-ico="timer"></span><b id="pTotalTime">0h</b><small>pedaling time</small></div>
             <div class="stat-card"><span class="stat-ico pink" data-ico="medal"></span><b id="pRank">—</b><small>rank</small></div>
@@ -614,28 +638,32 @@
               <div><b>Data partnerships</b><small>Not available in this demo</small></div>
               <label class="switch"><input type="checkbox" id="toggleData" disabled /><i></i></label>
             </div>
+            <div class="row-item"><div><b>Bike speed limit</b><small>Maximum speed for BTCYC</small></div><span class="mono muted">40 km/h</span></div>
+            <div class="row-item"><div><b>Daily transfer limit</b><small>Sent today</small></div><span class="mono muted" id="transferLeft">100 / 100</span></div>
           </div>
 
-          <div class="section-head"><h3>Settings</h3></div>
+          <div class="section-head"><h3>Demo details</h3></div>
           <div class="list-card">
-            <div class="row-item"><div><b>Earning notifications</b><small>Alert me when BTCYC is credited</small></div>
-              <label class="switch"><input type="checkbox" id="toggleNotify" checked /><i></i></label></div>
-            <button class="row-item row-btn" id="osNotifBtn"><div><b>Browser notifications</b><small id="osNotifState">Off - get alerts even when the app is closed</small></div><span class="row-ico" data-ico="bell"></span></button>
-            <div class="row-item"><div><b>Daily goal</b><small>Your personal target (limit stays 100 km)</small></div><span class="mono muted" id="dailyGoalVal">25 km</span></div>
-            <div class="row-item"><div><b>Bike speed limit</b><small>Maximum speed for BTCYC</small></div><span class="mono muted">40 km/h</span></div>
-            <button class="row-item row-btn" id="langRow"><div><b>Language</b><small>Interface language</small></div><span class="mono muted" id="langVal">EN</span></button>
-            <div class="row-item"><div><b>Theme</b><small>Light / dark appearance</small></div>
-              <div class="seg seg-mini" id="themeSeg">
-                <button data-theme-set="light">Light</button>
-                <button data-theme-set="dark">Dark</button>
-              </div>
+            <div class="row-item">
+              <div><b>Two-factor authentication</b><small>Demo code only, no SMS</small></div>
+              <label class="switch"><input type="checkbox" id="toggle2fa" checked /><i></i></label>
             </div>
-            <div class="row-item"><div><b>Daily transfer limit</b><small>Sent today</small></div><span class="mono muted" id="transferLeft">100 / 100</span></div>
-            <div class="row-item"><div><b>Wallet transfers</b><small>All transfers protected by 2FA</small></div><span class="pill pill-green">Secure</span></div>
-            <a class="row-item row-btn" id="privacyLink" href="privacy.html" target="_blank" rel="noopener"><div><b>Privacy policy</b><small>How your data is handled</small></div><span class="row-ico" data-ico="shield"></span></a>
-            <button class="row-item row-btn" id="resetBtn"><div><b class="danger">Reset demo data</b><small>Deletes all progress</small></div><span>↺</span></button>
-            <button class="row-item row-btn" id="logoutBtn"><div><b>Log out</b><small>Sign out</small></div><span class="row-ico" data-ico="power"></span></button>
+            <div class="row-item">
+              <div><b>Speed violation history</b><small id="violationText">No violations — clean</small></div>
+              <span class="pill pill-green" id="violationPill">Clean</span>
+            </div>
+            <div class="row-item">
+              <div><b>Multi-account check</b><small>Not checked in this demo</small></div>
+              <span class="pill pill-green">Demo only</span>
+            </div>
+            <div class="row-item">
+              <div><b>Demo avatar</b><small>Optional image, stored on this device</small></div>
+              <label class="btn btn-soft btn-sm">Upload<input type="file" id="profileSelfie" accept="image/*" hidden /></label>
+            </div>
           </div>
+
+          <div class="section-head"><h3>Devices and sessions</h3></div>
+          <div class="list-card" id="sessionList"></div>
         </section>
       </main>
 

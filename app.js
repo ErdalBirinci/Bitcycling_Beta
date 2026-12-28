@@ -31,6 +31,11 @@ const ago = ts => {
   return days === 1 ? 'yesterday' : `${days} days ago`;
 };
 const initials = (a = '', b = '') => ((a[0] || 'B') + (b[0] || '')).toUpperCase();
+const MI_PER_KM = 0.621371;
+const useMi = () => !!(S.settings && S.settings.units === 'mi');
+const convKm = km => useMi() ? km * MI_PER_KM : km;
+const distVal = (km, d = 1) => nf(convKm(km), d);
+const distUnit = () => useMi() ? 'mi' : 'km';
 
 /* ---------- HTML escaping ----------
    app.js builds markup with innerHTML everywhere, so every value that can
@@ -131,18 +136,36 @@ function hydrateIcons(root) {
 
 /* ---------- theme ---------- */
 const sysTheme = () => (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+function themePref() {
+  const p = (S.settings && S.settings.theme) || 'light';
+  return p === 'system' ? sysTheme() : p;
+}
+function applyDisplaySettings() {
+  const st = S.settings || {};
+  document.documentElement.dataset.textsize = st.textSize === 'large' ? 'large' : 'normal';
+  document.documentElement.dataset.contrast = st.contrast ? 'high' : 'normal';
+}
 function applyTheme() {
-  const t = (S.settings && S.settings.theme) || sysTheme();
+  const t = themePref();
   document.documentElement.dataset.theme = t;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = t === 'dark' ? '#0B1412' : '#059669';
   const themeSlot = $('#themeIco');
   if (themeSlot) themeSlot.innerHTML = ico(t === 'dark' ? 'sun' : 'moon');
-  $$('#themeSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.themeSet === t));
+  const pref = (S.settings && S.settings.theme) || 'light';
+  $$('#themeSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.themeSet === pref));
+  applyDisplaySettings();
   retileMap(t);
 }
 function setTheme(t) {
   S.settings.theme = t; save(); applyTheme();
+}
+if (window.matchMedia) {
+  try {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (((S.settings && S.settings.theme) || 'light') === 'system') applyTheme();
+    });
+  } catch {}
 }
 
 /* ---------- in-page counter animation ---------- */
@@ -173,12 +196,12 @@ const defaults = () => ({
   balance: 0, earned: 0, spent: 0,
   todayKm: 0, todayEligibleKm: 0, creditedToday: 0, todayEarn: 0, todayQr: 0,
   totalKm: 0, totalMinutes: 0, qrCount: 0,
-  ride: { km: 0, eligible: 0, seconds: 0, over: false, episode: false, source: 'sim', mult: 1, points: [], accM: 0, heading: null },
+  ride: { km: 0, eligible: 0, seconds: 0, over: false, episode: false, source: 'sim', mult: 1, points: [], accM: 0, heading: null, maxSpeed: 0, warned: false, startedAt: 0 },
   ledger: [], orders: [], rides: [], violations: [],
   rideActive: false,
   walletId: null,
   festJoined: false, shared: false, strikesWarned: false,
-  settings: { notify: true, dataShare: false, twoFA: true, theme: 'light' },
+  settings: { notify: true, dataShare: false, twoFA: true, theme: 'light', reminder: false, textSize: 'normal', contrast: false, units: 'km' },
   lastDay: dayKey(),
   /* v2 fields */
   friends: [], badges: [], notifs: [],
@@ -186,7 +209,7 @@ const defaults = () => ({
   transferredToday: 0, lastTransferDay: dayKey(),
   inviteCode: null, sessions: null,
   /* quests & levels */
-  questsDone: {}
+  questsDone: {}, qrCodes: [], lastReminderDay: null
 });
 
 let S = load();
@@ -373,10 +396,10 @@ function renderFunnel() {
 
 /* ---------- onboarding (first run only) ---------- */
 const OB_STEPS = [
+  { ic: 'shield', t: 'This is a demo', p: 'No real payments, products or rewards. BTCYC is a virtual point and all data stays on this device.' },
   { ic: 'bike', t: 'Welcome to Bitcycling', p: 'Ride a bike and earn virtual BTCYC demo points. Every 20 km is worth 1 BTCYC.' },
   { ic: 'target', t: 'Set a daily goal', p: 'The daily earning limit is 100 km. Pick a target that keeps you moving — you can change it later.', goal: true },
-  { ic: 'shield', t: 'Fair play is automatic', p: 'GPS verifies your ride and a 40 km/h speed cap protects the reward pool. Faster than that counts as a violation.' },
-  { ic: 'bell', t: 'Never miss a reward', p: 'Get a nudge when a quest is ready to claim and when Bike Fest opens. You are in control of every alert.' }
+  { ic: 'bell', t: 'Never miss a reward', p: 'Get a nudge when a quest is ready to claim. Camera, location and notifications are asked only when you use them.' }
 ];
 let obIndex = 0;
 function showOnboarding() {
@@ -412,6 +435,15 @@ function finishOnboarding() {
   toast('All set — ride safe', 'good');
 }
 function tryNotif() { if ('Notification' in window && Notification.permission === 'default') askNotifPermission(); }
+function maybeDailyReminder() {
+  if (!(S.settings && S.settings.reminder)) return;
+  const goal = S.dailyGoal > 0 ? S.dailyGoal : DAILY_KM;
+  const left = Math.max(0, goal - S.todayKm);
+  if (left <= 0.05) return;
+  if (S.lastReminderDay === dayKey()) return;
+  S.lastReminderDay = dayKey(); save();
+  notify(`Daily goal: ${distVal(left, 1)} ${distUnit()} left today`, 'target');
+}
 
 /* ---------- notification center ---------- */
 function notify(text, icon = 'bell') {
@@ -478,17 +510,17 @@ function openNotifs() {
 
 /* ---------- badges ---------- */
 const BADGES = [
-  { id: 'first',   ico: 'bike',     n: 'First pedal',   d: 'Finish your first ride',        ok: () => S.rides.length >= 1 },
-  { id: 'km50',    ico: 'route',    n: '50 km',       d: '50 km pedaled in total',       ok: () => S.totalKm >= 50 },
-  { id: 'km250',   ico: 'mountain', n: '250 km',      d: '250 km in total',            ok: () => S.totalKm >= 250 },
-  { id: 'km1000',  ico: 'globe',    n: '1,000 km',    d: 'Legendary distance',            ok: () => S.totalKm >= 1000 },
-  { id: 'earn1',   ico: 'coin',     n: 'First BTCYC',   d: 'Your first earning',             ok: () => S.earned >= 1 },
-  { id: 'earn25',  ico: 'money',    n: '25 BTCYC',    d: 'Fill your wallet',           ok: () => S.earned >= 25 },
-  { id: 'qr10',    ico: 'qr',       n: 'QR hunter',   d: 'Scan 10 codes',              ok: () => S.qrCount >= 10 },
-  { id: 'streak7', ico: 'flame',    n: '7-day streak',  d: 'Ride 7 days in a row',       ok: () => (S.streak || 0) >= 7 },
-  { id: 'fest',    ico: 'flag',     n: 'Bike Fest',   d: 'Register for the Fest',     ok: () => !!S.festJoined },
-  { id: 'social',  ico: 'users',    n: 'Social',      d: 'Add a friend',         ok: () => (S.friends || []).length >= 1 },
-  { id: 'quest5',  ico: 'target',   n: 'Quester',     d: 'Complete 5 quests',          ok: () => Object.keys(S.questsDone || {}).length >= 5 }
+  { id: 'first',   ico: 'bike',     n: 'First pedal',   d: 'Finish your first ride',        ok: () => S.rides.length >= 1, p: () => [Math.min(S.rides.length, 1), 1] },
+  { id: 'km50',    ico: 'route',    n: '50 km',       d: '50 km pedaled in total',       ok: () => S.totalKm >= 50, p: () => [Math.min(50, Math.round(S.totalKm)), 50] },
+  { id: 'km250',   ico: 'mountain', n: '250 km',      d: '250 km in total',            ok: () => S.totalKm >= 250, p: () => [Math.min(250, Math.round(S.totalKm)), 250] },
+  { id: 'km1000',  ico: 'globe',    n: '1,000 km',    d: 'Legendary distance',            ok: () => S.totalKm >= 1000, p: () => [Math.min(1000, Math.round(S.totalKm)), 1000] },
+  { id: 'earn1',   ico: 'coin',     n: 'First BTCYC',   d: 'Your first earning',             ok: () => S.earned >= 1, p: () => [Math.min(1, Math.round(S.earned * 10) / 10), 1] },
+  { id: 'earn25',  ico: 'money',    n: '25 BTCYC',    d: 'Fill your wallet',           ok: () => S.earned >= 25, p: () => [Math.min(25, Math.round(S.earned)), 25] },
+  { id: 'qr10',    ico: 'qr',       n: 'QR hunter',   d: 'Scan 10 codes',              ok: () => S.qrCount >= 10, p: () => [Math.min(S.qrCount, 10), 10] },
+  { id: 'streak7', ico: 'flame',    n: '7-day streak',  d: 'Ride 7 days in a row',       ok: () => (S.streak || 0) >= 7, p: () => [Math.min(S.streak || 0, 7), 7] },
+  { id: 'fest',    ico: 'flag',     n: 'Bike Fest',   d: 'Register for the Fest',     ok: () => !!S.festJoined, p: () => [S.festJoined ? 1 : 0, 1] },
+  { id: 'social',  ico: 'users',    n: 'Social',      d: 'Add a friend',         ok: () => (S.friends || []).length >= 1, p: () => [Math.min((S.friends || []).length, 1), 1] },
+  { id: 'quest5',  ico: 'target',   n: 'Quester',     d: 'Complete 5 quests',          ok: () => Object.keys(S.questsDone || {}).length >= 5, p: () => [Math.min(Object.keys(S.questsDone || {}).length, 5), 5] }
 ];
 function checkBadges(silent) {
   let fresh = false;
@@ -623,7 +655,7 @@ function addBalance(amount, kind, note, extra = {}) {
   if (S.ledger.length > 60) S.ledger.length = 60;
   save(); renderAll();
   pulse($('#chipBalance')); pulse($('#heroBalance'));
-  if (amount > 0 && (kind === 'earn' || kind === 'bonus' || kind === 'receive'))
+  if (amount > 0 && S.settings.notify !== false && (kind === 'earn' || kind === 'bonus' || kind === 'receive'))
     notify(`+${nf(amount)} BTCYC · ${note}`, kind === 'bonus' ? 'gift' : kind === 'receive' ? 'arrowDownLeft' : 'bike');
 }
 
@@ -755,6 +787,7 @@ function enterApp() {
   trackFunnel('login', {});
   nav('home');
   if (!S.onboarded) setTimeout(showOnboarding, 600);
+  else setTimeout(maybeDailyReminder, 900);
 }
 function logout() {
   stopRide(false);
@@ -824,7 +857,7 @@ function seedDemo() {
     { id: 2, ts: now - 3 * H, text: 'Ride credit · 20 km posted to your account', icon: 'bike', read: true },
     { id: 3, ts: now - 2 * D, text: 'You made the top 10 in the monthly ranking', icon: 'trophy', read: true }
   ];
-  S.settings = { notify: true, dataShare: false, twoFA: true, theme: S.settings.theme };
+  S.settings = Object.assign(defaults().settings, { theme: S.settings.theme });
   checkBadges(true);
   save();
 }
@@ -918,8 +951,24 @@ function simPoint(r, km) {
 /* ============================================================
    RIDE ENGINE
    ============================================================ */
-let timer = null, watchId = null, speedTarget = 18, overTicks = 0, rideLock = null;
+let timer = null, watchId = null, speedTarget = 18, overTicks = 0, rideLock = null, audioCtx = null;
 const ride = () => S.ride;
+/* short sound + vibration cues for speed warnings (no external assets) */
+function beep(freq = 880, dur = .14) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.value = .06;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+function speedAlert(level) {
+  try { if (navigator.vibrate) navigator.vibrate(level === 'over' ? [220, 90, 220] : [120]); } catch {}
+  beep(level === 'over' ? 320 : 660, level === 'over' ? .28 : .12);
+}
 
 /* keep the screen awake while riding (Web Wake Lock — GPS rides die in a pocket otherwise) */
 async function acquireWakeLock() {
@@ -943,6 +992,8 @@ function startRide() {
     toast('Requesting GPS permission…');
     watchId = navigator.geolocation.watchPosition(onGps, onGpsErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
   }
+  r.startedAt = Date.now();
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.resume) audioCtx.resume(); } catch {}
   S.rideActive = true;
   acquireWakeLock();
   if (window.API) API.track('ride_start', { source: r.source });
@@ -962,6 +1013,7 @@ function pauseRide() {
   releaseWakeLock();
   $('#rideToggle').textContent = 'Resume ride';
   $('#rideStatusPill').textContent = 'Paused';
+  const an = $('#rideAutoNote'); if (an) an.hidden = true;
   save();
 }
 function stopRide(confirm = true) {
@@ -973,6 +1025,7 @@ function stopRide(confirm = true) {
   releaseWakeLock();
   $('#rideToggle').textContent = r.km > 0 ? 'Start new ride' : 'Start ride';
   $('#rideStatusPill').textContent = 'Ready';
+  const an = $('#rideAutoNote'); if (an) an.hidden = true;
   save();
 }
 
@@ -1041,8 +1094,18 @@ function tick() {
   const r = ride();
   if (r.source === 'gps') {
     // time is credited from real fix deltas inside accumulate(); the clock
-    // only advances here while no fix has arrived yet (signal lost / startup)
-    if (!r.lastFixTs || Date.now() - r.lastFixTs > 2500) r.seconds += 1;
+    // only runs during the startup grace period before the first fix.
+    const moving = (r.gpsSpeed || 0) > 1.5 && r.lastFixTs && Date.now() - r.lastFixTs < 15000;
+    if (!r.lastFixTs && Date.now() - (r.startedAt || Date.now()) < 5000) r.seconds += 1;
+    const autoNote = $('#rideAutoNote');
+    const pill = $('#rideStatusPill');
+    if (S.rideActive && !moving) {
+      if (autoNote) autoNote.hidden = false;
+      if (pill) pill.textContent = 'Auto-paused';
+    } else if (S.rideActive) {
+      if (autoNote) autoNote.hidden = true;
+      if (pill && pill.textContent === 'Auto-paused') pill.textContent = 'Riding';
+    }
     if (S.rideActive && r.lastFixTs && Date.now() - r.lastFixTs > 8000)
       $('#gpsPill').textContent = '● GPS signal lost — searching';
     renderRide();
@@ -1066,6 +1129,7 @@ function tick() {
 function accumulate(km, speed, secStep) {
   const r = ride();
   const over = speed > LIMIT_SPEED;
+  if (speed > (r.maxSpeed || 0)) r.maxSpeed = +speed.toFixed(1);
   const limitReached = Math.min(S.todayEligibleKm, DAILY_KM) >= DAILY_KM;
 
   r.km = +(r.km + km).toFixed(4);
@@ -1083,6 +1147,7 @@ function accumulate(km, speed, secStep) {
   // over-limit violation tracking
   if (over && !r.episode) {
     r.episode = true;
+    speedAlert('over');
     S.violations.unshift({ ts: Date.now(), speed: Math.round(speed) });
     S.violations = S.violations.slice(0, 10);
     const v = S.violations.length;
@@ -1103,6 +1168,9 @@ function accumulate(km, speed, secStep) {
   }
   if (!over && r.episode) r.episode = false;
   if (over) r.over = true;
+  if (!over && speed > LIMIT_SPEED - 4) {
+    if (!r.warned) { r.warned = true; speedAlert('warn'); toast('Approaching the speed limit — slow down a little.'); }
+  } else if (speed < LIMIT_SPEED - 8) r.warned = false;
 
   // credit check (every 20 km = 1 BTCYC, 100 km per day)
   const credits = Math.floor(Math.min(S.todayEligibleKm, DAILY_KM) / KM_PER_BTCYC);
@@ -1181,6 +1249,28 @@ async function shareRideCard(sum) {
   c.font = '500 40px Manrope, sans-serif';
   c.fillStyle = '#BFE8D8';
   c.fillText(T('km ridden'), pad, pad + 244);
+
+  // route preview (top-right)
+  const pts = sum.points || [];
+  if (pts.length > 1) {
+    const bx = W - pad - 214, by = pad + 66, bs = 214;
+    c.fillStyle = 'rgba(255,255,255,.08)';
+    c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2;
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bx, by, bs, bs, 28); else c.rect(bx, by, bs, bs);
+    c.fill(); c.stroke();
+    const lats = pts.map(p => p[0]), lons = pts.map(p => p[1]);
+    const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLon = Math.min(...lons), maxLon = Math.max(...lons);
+    const padIn = 26, span = Math.max(1e-5, maxLat - minLat, maxLon - minLon);
+    const sx = x => bx + padIn + ((x - minLon) / span) * (bs - padIn * 2);
+    const sy = y => by + padIn + ((maxLat - y) / span) * (bs - padIn * 2);
+    c.strokeStyle = '#8FE3C6'; c.lineWidth = 7; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath();
+    pts.forEach((p, i) => { const x = sx(p[1]), y = sy(p[0]); if (i) c.lineTo(x, y); else c.moveTo(x, y); });
+    c.stroke();
+    const lastPt = pts[pts.length - 1];
+    c.fillStyle = '#FCD34D'; c.beginPath(); c.arc(sx(lastPt[1]), sy(lastPt[0]), 9, 0, Math.PI * 2); c.fill();
+  }
 
   // stat rows
   const stats = [
@@ -1321,13 +1411,15 @@ function bumpRideStreak() {
 function finishRide() {
   const r = ride();
   const km = r.km, min = r.seconds / 60;
+  const pts = (r.points || []).slice(-300);
   if (window.API) API.track('ride_finish', { km: +km.toFixed(2), min: Math.round(min), source: r.source, violations: (S.violations || []).length });
   trackFunnel('ride_finish', { km: +km.toFixed(2), min: Math.round(min), source: r.source, violations: (S.violations || []).length });
   if (km > 0.01) {
     S.rides.unshift({
       ts: Date.now(), km: +km.toFixed(2), min: Math.round(min),
       avg: +(km / (r.seconds / 3600 || 1)).toFixed(1),
-      points: (r.points || []).slice(-300)
+      maxSpeed: +(r.maxSpeed || 0).toFixed(1),
+      points: pts
     });
     S.totalMinutes = Math.round(S.totalMinutes + min);
     S.rides = S.rides.slice(0, 25);
@@ -1364,7 +1456,7 @@ function finishRide() {
     </div>`);
   if (!r.over) confetti(30);
   const sb = $('#shareRideBtn');
-  if (sb) sb.addEventListener('click', () => shareRideCard({ km, seconds: r.seconds, avg, eligible: r.eligible, over: r.over, ts: Date.now() }));
+  if (sb) sb.addEventListener('click', () => shareRideCard({ km, seconds: r.seconds, avg, eligible: r.eligible, over: r.over, ts: Date.now(), points: pts }));
 }
 
 /* ============================================================
@@ -1382,8 +1474,7 @@ function renderMarket() {
       <div class="p-img"><span class="p-store">${p.store}</span>${ico(p.icon)}</div>
       <div class="p-body">
         <span class="p-name">${p.name}</span>
-        <span class="p-price"><span class="coin">₿</span>${nf(p.btc)}</span>
-        <button class="p-btn${S.balance >= p.btc ? '' : ' alt'}" data-product="${p.id}">${S.balance >= p.btc ? 'Trade' : 'Details'}</button>
+        <button class="p-btn${S.balance >= p.btc ? '' : ' alt'}" data-product="${p.id}">${S.balance >= p.btc ? `Buy · ${nf(p.btc)} BTCYC` : `Details · ${nf(p.btc)} BTCYC`}</button>
       </div>
     </article>`).join('') : `<p class="empty" style="grid-column:1/-1">No products in this filter.</p>`;
 
@@ -1469,11 +1560,15 @@ document.addEventListener('click', e => {
 /* ============================================================
    QR / EVENTS
    ============================================================ */
-function grantQr(source) {
+function grantQr(source, rawCode) {
   if (S.todayQr >= 10) return toast('Your 10 QR codes for today are used up.', 'bad');
   const gain = 1 + Math.floor(Math.random() * 5);
   const city = $('#qrCity') ? $('#qrCity').value : 'Istanbul';
+  const code = String(rawCode || ('EVT-' + Math.floor(1000 + Math.random() * 8999))).slice(0, 24);
   S.todayQr++; S.qrCount++;
+  S.qrCodes = S.qrCodes || [];
+  S.qrCodes.unshift({ id: Date.now() + Math.random(), code, city, gain, ts: Date.now(), source });
+  if (S.qrCodes.length > 30) S.qrCodes.length = 30;
   addBalance(gain, 'bonus', `QR bonus · ${city}`);
   if (window.API) API.track('qr_scan', { city: city, gain: gain, source: source });
   trackFunnel('qr_scan', { city: city, gain: gain, source: source });
@@ -1486,6 +1581,15 @@ $('#qrScanBtn').addEventListener('click', () => {
   const box = $('#qrVisual');
   box.classList.remove('is-spin'); void box.offsetWidth; box.classList.add('is-spin');
   setTimeout(() => grantQr('sim'), 480);
+});
+$('#qrManualBtn').addEventListener('click', () => {
+  const inp = $('#qrManual');
+  const v = ((inp && inp.value) || '').trim();
+  if (!v) return toast('Enter an event code.', 'bad');
+  if (v.length < 3) return toast('Code is too short.', 'bad');
+  if (S.todayQr >= 10) return toast('Your 10 QR codes for today are used up.', 'bad');
+  if (inp) inp.value = '';
+  grantQr('manual', v.toUpperCase());
 });
 
 /* ---------- QR scanning with the camera ---------- */
@@ -1545,13 +1649,29 @@ $('#qrQuickBtn').addEventListener('click', () => {
   setTimeout(() => $('#qrScanBtn').scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
 });
 $('#qrCamBtn').addEventListener('click', openScanner);
-$('#festJoin').addEventListener('click', () => {
+function joinFest() {
   if (S.festJoined) return toast('You’re already registered. See you on May 18!');
   S.festJoined = true; save(); renderAll();
   confetti(30);
   toast('Your Bike Fest registration is complete!', 'good');
   notify('Bike Fest registration complete · May 18 Riverside', 'flag');
   checkBadges();
+}
+$('#festJoin').addEventListener('click', joinFest);
+document.addEventListener('click', e => {
+  if (e.target.closest('#festJoin')) return;
+  const card = e.target.closest('[data-fest-open]'); if (!card) return;
+  openModal(`
+    <h3>Bitcycling Bike Fest ’26</h3>
+    <p class="lead">May 18 · 42 km Bosphorus route · shuttle from the city centre.</p>
+    <div class="summary-grid">
+      <div><b>42</b><small>km route</small></div>
+      <div><b>15</b><small>BTCYC prize pool</small></div>
+      <div><b>820</b><small>registered riders</small></div>
+    </div>
+    <button class="btn btn-primary btn-lg" id="festJoinModal" style="width:100%">${S.festJoined ? '✓ Registered' : 'Register now'}</button>`);
+  const fb = $('#festJoinModal');
+  if (fb) fb.addEventListener('click', () => { joinFest(); closeModal(); });
 });
 $('#shareBtn').addEventListener('click', () => {
   if (S.shared) return toast('You’ve claimed today’s sharing reward — again tomorrow.');
@@ -1573,6 +1693,23 @@ $('#toggleData').addEventListener('change', e => {
   toast(e.target.checked ? 'Data sharing enabled.' : 'Data sharing disabled.');
 });
 $('#toggleNotify').addEventListener('change', e => { S.settings.notify = e.target.checked; save(); });
+$('#toggleReminder').addEventListener('change', e => {
+  S.settings.reminder = e.target.checked; S.lastReminderDay = null; save();
+  if (e.target.checked) maybeDailyReminder();
+});
+$('#textSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-text-set]'); if (!b) return;
+  S.settings.textSize = b.dataset.textSet === 'large' ? 'large' : 'normal';
+  save(); applyDisplaySettings(); renderProfile();
+});
+$('#unitsSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-unit-set]'); if (!b) return;
+  S.settings.units = b.dataset.unitSet === 'mi' ? 'mi' : 'km';
+  save(); renderAll();
+});
+$('#toggleContrast').addEventListener('change', e => {
+  S.settings.contrast = e.target.checked; save(); applyDisplaySettings(); renderProfile();
+});
 $('#osNotifBtn').addEventListener('click', () => askNotifPermission());
 $('#langRow').addEventListener('click', () => setLang(getLang() === 'en' ? 'tr' : 'en'));
 function renderNotifSettings() {
@@ -1652,13 +1789,19 @@ function renderHome() {
   const goal = S.dailyGoal > 0 ? S.dailyGoal : DAILY_KM;
   const prog = Math.min(S.todayKm, goal) / goal;
   $('#ringFg').style.strokeDashoffset = String(251.3 * (1 - prog));
-  $('#ringKm').textContent = nf(S.todayKm, 1);
-  if ($('#ringGoal')) $('#ringGoal').textContent = `/ ${goal} km`;
+  $('#ringKm').textContent = distVal(S.todayKm, 1);
+  if ($('#ringGoal')) $('#ringGoal').textContent = `/ ${useMi() ? nf(goal * MI_PER_KM, 0) : nf(goal, 0)} ${distUnit()}`;
+  const left = Math.max(0, goal - S.todayKm);
+  const hg = $('#heroGoal');
+  if (hg) hg.textContent = left <= 0.05
+    ? `Daily goal ${nf(goal, 0)} km · reached!`
+    : `Daily goal ${nf(goal, 0)} km · ${distVal(left, 1)} ${distUnit()} left`;
 
-  setNum($('#statTodayKm'), S.todayKm, v => nf(v, 1));
+  setNum($('#statTodayKm'), convKm(S.todayKm), v => nf(v, 1));
   setNum($('#statTodayEarn'), S.todayEarn, v => nf(v, 0));
-  setNum($('#statTotalKm'), S.totalKm, v => nf(v, 1));
+  setNum($('#statTotalKm'), convKm(S.totalKm), v => nf(v, 1));
   $('#statQr').textContent = S.qrCount;
+  const rUnit = $('#rideKmUnit'); if (rUnit) rUnit.textContent = distUnit();
 
   $('#homeLedger').innerHTML = S.ledger.slice(0, 4).map(ledgerRow).join('') ||
     emptyIll('coin', 'No activity yet', 'Start riding; every 20 km = 1 BTCYC is credited to your balance.');
@@ -1708,14 +1851,15 @@ function buildGauge() {
 
 function renderRide() {
   const r = ride();
-  $('#rideKm').textContent = nf(r.km);
+  $('#rideKm').textContent = distVal(r.km, 2);
+  const ru = $('#rideKmUnit'); if (ru) ru.textContent = distUnit();
   $('#rideTime').textContent = fmtTime(r.seconds);
   const spd = r.source === 'sim' ? (S.rideActive ? Math.round(speedTarget) : 0) : Math.round(r.gpsSpeed || 0);
   $('#speedBig').textContent = spd;
   const needle = $('#gaugeNeedle');
   if (needle) needle.style.transform = `rotate(${(Math.max(0, Math.min(spd, 50)) / 50) * 180}deg)`;
   $('#rideAvg').textContent = r.seconds ? nf(r.km / (r.seconds / 3600), 1) : '0.0';
-  setNum($('#rideEligible'), r.eligible || 0, v => nf(v, 2));
+  setNum($('#rideEligible'), convKm(r.eligible || 0), v => nf(v, 2));
 
   const over = spd > LIMIT_SPEED;
   $('#speedCard').classList.toggle('is-over', over);
@@ -1759,12 +1903,27 @@ function renderRideHistory() {
   el.innerHTML = shown.length ? shown.map(({ r, i }) => `
     <button class="history-row" data-ride="${i}">
       <span class="list-ico green">${ico('map')}</span>
-      <span class="list-body"><b>${nf(r.km, 1)} km · ${r.min} min</b>
+      <span class="list-body"><b>${distVal(r.km, 1)} ${distUnit()} · ${r.min} min</b>
         <small>${ago(r.ts)} · avg. ${nf(r.avg, 1)} km/h${r.points && r.points.length > 1 ? ' · route recorded' : ''}</small></span>
       <span class="list-amt">→</span>
     </button>`).join('')
     : (S.rides.length ? emptyIll('compass', 'No rides match', 'Try a different search term or sort order.')
       : emptyIll('compass', 'No rides yet', 'When you finish a ride its route appears on the map and you can reopen it here.'));
+}
+function renderRideRecords() {
+  const el = $('#rideRecords'); if (!el) return;
+  const rides = S.rides || [];
+  if (!rides.length) {
+    el.innerHTML = emptyIll('medal', 'No records yet', 'Finish your first ride to set a personal record.');
+    return;
+  }
+  const longest = rides.reduce((a, b) => b.km > a.km ? b : a);
+  const fastest = rides.reduce((a, b) => b.avg > a.avg ? b : a);
+  const top = rides.reduce((a, b) => (b.maxSpeed || 0) > (a.maxSpeed || 0) ? b : a);
+  el.innerHTML = `
+    <div class="list-row"><span class="list-ico gold">${ico('route')}</span><div class="list-body"><b>Longest ride</b><small>${ago(longest.ts)}</small></div><span class="list-amt">${distVal(longest.km, 1)} ${distUnit()}</span></div>
+    <div class="list-row"><span class="list-ico blue">${ico('timer')}</span><div class="list-body"><b>Fastest average</b><small>${ago(fastest.ts)}</small></div><span class="list-amt">${nf(fastest.avg, 1)} km/h</span></div>
+    <div class="list-row"><span class="list-ico green">${ico('zap')}</span><div class="list-body"><b>Top speed</b><small>${top.maxSpeed ? ago(top.ts) : 'Not recorded yet'}</small></div><span class="list-amt">${top.maxSpeed ? nf(top.maxSpeed, 1) + ' km/h' : '—'}</span></div>`;
 }
 function openRideHistory(i) {
   const r = S.rides[i]; if (!r) return;
@@ -1774,11 +1933,11 @@ function openRideHistory(i) {
     <p class="lead">${new Date(r.ts).toLocaleString('en-US', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${has ? 'route on map' : 'no route recorded'}</p>
     <div class="history-map" id="hmap"></div>
     <div class="summary-grid">
-      <div><b>${nf(r.km, 1)}</b><small>km</small></div>
+      <div><b>${distVal(r.km, 1)}</b><small>${distUnit()}</small></div>
       <div><b>${r.min}</b><small>minutes</small></div>
       <div><b>${nf(r.avg, 1)}</b><small>km/h avg.</small></div>
       <div><b>${nf(r.km / KM_PER_BTCYC, 2)}</b><small>≈ BTCYC</small></div>
-      <div><b>${nf(r.km / (r.min / 60 || 1), 1)}</b><small>km per hour</small></div>
+      <div><b>${r.maxSpeed ? nf(r.maxSpeed, 1) : '—'}</b><small>max km/h</small></div>
       <div><b>${(r.points || []).length}</b><small>route points</small></div>
     </div>
     ${has ? '' : `<div class="balance-warn" style="background:var(--surface-2);color:var(--muted)">This ride was recorded before route tracking; the map opens at the city center.</div>`}
@@ -1810,7 +1969,22 @@ document.addEventListener('click', e => {
   openRideHistory(+b.dataset.ride);
 });
 
+function renderQrHistory() {
+  const el = $('#qrHistory'); if (!el) return;
+  const list = S.qrCodes || [];
+  const cnt = $('#qrHistoryCount'); if (cnt) cnt.textContent = String(list.length);
+  el.innerHTML = list.length ? list.slice(0, 10).map(q => `
+    <div class="list-row">
+      <span class="list-ico gold">${ico('qr')}</span>
+      <div class="list-body"><b>${esc(q.code)}</b><small>${esc(q.city)} · ${ago(q.ts)}</small></div>
+      <span class="list-amt plus">+${nf(q.gain, 0)}</span>
+    </div>`).join('')
+    : emptyIll('qr', 'No QR codes scanned yet', 'Scan an event code or type one above to collect a bonus.');
+}
+
 function renderEvents() {
+  const qt = $('#qrToday'); if (qt) qt.textContent = `Codes today: ${S.todayQr} / 10 · ${Math.max(0, 10 - S.todayQr)} left`;
+  renderQrHistory();
   $('#chDistBar').style.width = Math.min(100, (S.totalKm / 300) * 100) + '%';
   $('#chDistNote').textContent = `Monthly goal 300 km · you: ${nf(S.totalKm, 1)} km · rank: ${rankOf().idx}.`;
   $('#chQrBar').style.width = Math.min(100, (S.qrCount / 10) * 100) + '%';
@@ -1834,7 +2008,6 @@ function renderWallet() {
   setNum($('#walletBalance'), S.balance);
   setNum($('#walletEarned'), S.earned);
   setNum($('#walletSpent'), S.spent);
-  $('#walletFiat').textContent = 'None (demo)';
   $('#wRides').textContent = S.rides.length;
   $('#wKm').textContent = nf(S.totalKm, 1);
   $('#wQr').textContent = S.qrCount;
@@ -2149,7 +2322,9 @@ function renderCharts() {
 function renderBadges() {
   $('#badgeGrid').innerHTML = BADGES.map(b => {
     const on = S.badges.includes(b.id);
-    return `<div class="badge-item ${on ? 'on' : 'off'}"><span>${ico(b.ico)}</span><b>${b.n}</b><small>${b.d}</small></div>`;
+    const pr = !on && b.p ? b.p() : null;
+    const prog = pr ? ` · ${pr[0]}/${pr[1]}` : '';
+    return `<div class="badge-item ${on ? 'on' : 'off'}"><span>${ico(b.ico)}</span><b>${b.n}</b><small>${b.d}${prog}</small></div>`;
   }).join('');
   $('#badgeCount').textContent = `${S.badges.length} / ${BADGES.length}`;
 }
@@ -2205,6 +2380,10 @@ function renderProfile() {
   $('#toggle2fa').checked = !!S.settings.twoFA;
   $('#toggleData').checked = !!S.settings.dataShare;
   $('#toggleNotify').checked = !!S.settings.notify;
+  $('#toggleReminder').checked = !!S.settings.reminder;
+  $('#toggleContrast').checked = !!S.settings.contrast;
+  $$('#textSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.textSet === (S.settings.textSize || 'normal')));
+  $$('#unitsSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.unitSet === (S.settings.units || 'km')));
   renderNotifSettings();
 
   const v = S.violations.length;
@@ -2212,7 +2391,7 @@ function renderProfile() {
   $('#violationPill').textContent = v ? `${v} violations` : 'Clean';
   $('#violationPill').className = 'pill ' + (v ? 'pill-blue' : 'pill-green');
 
-  setNum($('#pTotalKm'), S.totalKm, x => nf(x, 1));
+  setNum($('#pTotalKm'), convKm(S.totalKm), x => nf(x, 1));
   setNum($('#pTotalEarn'), S.earned);
   $('#pTotalTime').textContent = Math.max(1, Math.round(S.totalMinutes / 60)) + 'h';
   $('#pRank').textContent = '#' + rankOf().idx;
@@ -2229,8 +2408,9 @@ function renderProfile() {
 function renderAll() {
   if ($('#appScreen').hidden) return;
   renderHome(); renderRide(); renderMarket(); renderEvents(); renderClubs(); renderWallet(); renderProfile();
-  renderRideHistory(); renderQuests(); renderNotifDot(); updateSuspension(); renderFunnel();
+  renderRideHistory(); renderRideRecords(); renderQuests(); renderNotifDot(); updateSuspension(); renderFunnel();
   syncSourceUI();
+  applyDisplaySettings();
   hydrateIcons();
   if (window.tDOM && getLang() !== 'en') tDOM();
 }
