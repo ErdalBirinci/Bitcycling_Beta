@@ -594,7 +594,6 @@ function claimQuest(id) {
   addBalance(q.reward, 'bonus', `Quest reward · ${q.t}`);
   confetti(22);
   toast(`Quest complete! +${nf(q.reward)} BTCYC · +30 XP`, 'good');
-  notify(`Quest reward: ${q.t} · +${nf(q.reward)} BTCYC`, 'target');
   checkBadges();
 }
 document.addEventListener('click', e => {
@@ -1479,7 +1478,6 @@ function grantQr(source) {
   if (window.API) API.track('qr_scan', { city: city, gain: gain, source: source });
   trackFunnel('qr_scan', { city: city, gain: gain, source: source });
   confetti(24);
-  notify(`+${gain} BTCYC QR bonus · ${city}`, 'qr');
   toast(`+${gain} BTCYC — ${city} QR code scanned${source === 'cam' ? ' (camera)' : ''}!`, 'good');
   checkBadges();
 }
