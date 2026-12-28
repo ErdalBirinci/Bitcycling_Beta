@@ -29,4 +29,4 @@ Görseller mevcut **demo** arayüzünden üretilmiştir. Arayüz, iddialar veya 
 1. `YOUR-DOMAIN`, `[ŞİRKET UNVANI]`, `[ADRES]`, `[E-POSTA]`, `[VERGİ DAİRESİ / VERGİ NO]`, `[MERSİS NO]`, `[KEP ADRESİ]`, `[UYGULANACAK HUKUK]`, `[YETKİLİ MAHKEME]`, `[ŞİRKET MERKEZİ]`, `[GÜNCELLEME TARİHİ]` ve İngilizce karşılıkları.
 2. Hukuki sayfaları bir hukukçuya inceletin; **TASLAK** uyarılarını kaldırın; sayfaları herkese açık HTTPS adresinde yayımlayın.
 3. `store/listing/*.json` içindeki URL ve e-posta alanlarını gerçek alan adınızla doldurun.
-4. Demo iddiaları için `docs/STORE_RELEASE.md` bölüm 1'e bakın: mevcut arayüzdeki sahte ödeme, "gerçek ürün/ödeme" ve doğrulama iddiaları public mağaza için düzeltilmelidir.
+4. Demo iddiaları için `docs/STORE_RELEASE.md` bölüm 1'e bakın: sahte ödeme ekranı, "gerçek ürün/ödeme" ve doğrulama iddiaları arayüzden kaldırıldı; ekran görüntüleri güncel arayüzden üretildi.

@@ -13,7 +13,7 @@ Use for the Play Console IARC questionnaire and the App Store Connect age rating
 | Gambling (real-money gambling, simulated gambling with real prizes) | No | BTCYC is a free virtual demo point with no cash value and cannot be bought or wagered. QR bonus is a free random reward, not a wager. |
 | User-generated content / user interaction | No | Leaderboards, clubs, transfers and Bike Fest are simulated with local demo data; no real users can interact. |
 | Shares user location | No | GPS is used on-device for the ride map; it is not shared with other users or the developer. |
-| Digital purchases | No | No real payment in the demo. If the fake €1 screen is kept, remove it before submission — reviewers may read it as an undeclared purchase. |
+| Digital purchases | No | No real payment and no payment screen in the demo. |
 | Ads | No | No ad SDK or ad content. |
 | Miscellaneous (unrestricted web access, personal info sharing) | No | Only bundled legal pages; no in-app browser. |
 
@@ -30,7 +30,7 @@ Resulting rating is assigned by IARC; the expected outcome is lowest tier (Every
 | User-Generated Content | No |
 | Messaging and Chat | No |
 | Advertising | No |
-| In-App Purchases | No (demo takes no payment; remove the simulated payment screen before submission) |
+| In-App Purchases | No (demo takes no payment and has no payment screen) |
 
 Expected outcome: lowest age tier offered by App Store Connect. Confirm the label in the console; do not claim a specific age tier in the listing until the console shows it.
 

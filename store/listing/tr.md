@@ -25,7 +25,7 @@ Bitcycling, bisiklet sürmeyi oyunlaştıran çevrimdışı bir demo uygulaması
 ÖNEMLİ: BU SÜRÜM BİR DEMODUR
 • BTCYC sanal bir puandır; gerçek para değildir, nakde çevrilemez.
 • Gerçek ürün, ödül veya teslimat yoktur; market ve cüzdan ekranları simülasyondur.
-• Gerçek ödeme alınmaz; 1 € erişim ücreti ve ödeme ekranı yalnızca gösterim amaçlıdır.
+• Gerçek ödeme alınmaz: demo ücretsizdir; ödeme ekranı veya kart alanı yoktur.
 • Hesap sunucuya kaydedilmez; tüm veriler cihazında kalır. Sunucu hesabı, gerçek kimlik doğrulama veya gerçek para transferi yoktur.
 • 6 haneli doğrulama kodu demo kodudur ve uygulama içinde gösterilir.
 

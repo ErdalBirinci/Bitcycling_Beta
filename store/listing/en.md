@@ -25,7 +25,7 @@ Bitcycling is an offline demo app that turns cycling into a game. Pedal, earn vi
 IMPORTANT: THIS IS A DEMO
 • BTCYC is a virtual point; it is not real money and cannot be cashed out.
 • There are no real products, rewards or deliveries; the market and wallet screens are simulations.
-• No real payment is taken; the €1 access fee and payment screen are for display only.
+• No real payment is taken: the demo is free and has no payment screen or card fields.
 • Your account is not saved to a server; all data stays on your device. There is no server account, real identity verification or real money transfer.
 • The 6-digit verification code is a demo code shown inside the app.
 

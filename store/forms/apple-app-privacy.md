@@ -33,7 +33,7 @@ The app has **no server account**. Demo login is `alex@bitcycling.app` with demo
 Answer the content questionnaire with **"No / None"** for violence, profanity, horror, medical/treatment information, gambling, contests, unrestricted web access, user-generated content, messaging/chat, advertising and in-app purchases. Expected result: the lowest age tier shown in App Store Connect (4+ under current tiers) — confirm the labels in the console.
 
 Notes:
-- **In-App Purchases = No**: the demo takes no payment. The fake "€1 payment" screen in the demo can make a reviewer think real IAP is missing. Remove that screen (or gate it out of the demo build) before submitting to App Review.
+- **In-App Purchases = No**: the demo takes no payment and has no payment screen or card fields.
 - **Contests = No**: leaderboards, Bike Fest and prizes are simulated with virtual points and no real prize.
 - If real payments or real prizes are added, the answers and the rating must change.
 
@@ -61,7 +61,7 @@ See `store/forms/review-notes.md`. Required before submission: contact name/phon
 ## 6. Hard blockers for the public App Store (summary)
 
 1. Apple Guideline **2.2**: demos, betas and trial versions do not belong on the App Store; use TestFlight. A permanent "demo" listing is at high rejection risk even with perfect forms.
-2. Simulated payment (€1), simulated identity verification and real-product/payout claims can be treated as misleading (Guidelines 2.1, 2.3.1, 3.1.1).
+2. Simulated payment, simulated identity verification and real-product/payout claims can be treated as misleading (Guidelines 2.1, 2.3.1, 3.1.1). The current demo UI has no payment screen and labels trades, transfers, avatars and profile status as demo; keep that wording.
 3. No server account, no real product delivery → the core "earn and redeem" promise is not delivered.
 4. Real-money access fee later must use Apple In-App Purchase (Guideline 3.1.1); external payment links need a specific exception (e.g. reader apps) that does not fit this app.
 5. Real accounts later require in-app account deletion (Guideline 5.1.1(v)).

@@ -27,9 +27,9 @@ How to test:
 4. Market and Wallet (tap the BTCYC balance chip) show simulated orders and transfers using virtual BTCYC only. BTCYC has no monetary value in this build.
 5. Profile → "Privacy policy" opens the bundled privacy policy. Profile → "Reset demo data" erases all local data and progress. No account exists on a server, so there is nothing to delete server-side.
 
-Permissions: location is used only for the on-device ride map in real GPS mode; camera/photos only for QR scanning and the profile selfie. Demo data is stored only on the device. Map tiles load from OpenStreetMap over HTTPS (© OpenStreetMap contributors). The app works offline without map tiles.
+Permissions: location is used only for the on-device ride map in real GPS mode; camera/photos only for QR scanning and the optional demo avatar. Demo data is stored only on the device. Map tiles load from OpenStreetMap over HTTPS (© OpenStreetMap contributors). The app works offline without map tiles.
 
-No real purchases: the app takes no payment. Any "€1" text or payment-looking screen in this demo is a non-functional simulation and must not be treated as an in-app purchase. No ads, no analytics and no tracking SDKs are included.
+No real purchases: the app takes no payment and shows no payment screen or card fields. Market trades and wallet transfers are clearly labelled simulations with virtual BTCYC points. No ads, no analytics and no tracking SDKs are included.
 ```
 
 ### TestFlight beta app description (external testers)

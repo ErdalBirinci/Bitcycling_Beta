@@ -12,9 +12,9 @@ Tarih: 27 Aralık 2026 · Sürüm: 1.0.0 (Android versionCode 1, iOS build 1) ·
 | Konu | Bugünkü durum | İlgili kural |
 |---|---|---|
 | Demo / beta | Uygulama yerel demo: sunucu hesabı yok, demo kodu `240519`, sahte kimlik doğrulama | Apple 2.2: demo, beta ve deneme sürümleri App Store'da yer almaz; TestFlight kullanılmalı |
-| Sahte ödeme | 1 € erişim ücreti ekranı var ama hiçbir ödeme alınmıyor | Apple 2.1 / 3.1.1 (gerçek ücret IAP gerektirir), Google Deceptive Behavior / Misleading Claims |
-| Gerçek ürün ve ödeme iddiası | Arayüz ve eski tanıtım "gerçek ürünlere çevir", "≈ € değer", market/cüzdan/transfer gösteriyor; teslimat yok | Apple 2.3.1 (gizli özellik / yanıltıcı açıklama), Google Deceptive Behavior |
-| Kimlik doğrulama | "Identity verified" yazıyor; gerçek doğrulama yapılmıyor | Google Misleading Claims, Apple 2.3.1 |
+| Sahte ödeme | Düzeltildi: demo arayüzünde ödeme ekranı, kart/PayPal alanı ve 1 € ücret metni yok; kayıt 4. adımı "Demo access — no payment" diyor | Apple 2.1 / 3.1.1 (gerçek ücret IAP gerektirir), Google Deceptive Behavior / Misleading Claims |
+| Gerçek ürün ve ödeme iddiası | Düzeltildi: "≈ € değerinde" kaldırıldı; market, cüzdan ve transfer ekranları "demo/simülasyon" etiketli, teslimat ve gerçek değer yok | Apple 2.3.1 (gizli özellik / yanıltıcı açıklama), Google Deceptive Behavior |
+| Kimlik doğrulama | Düzeltildi: "Identity verified" yerine "Demo profile · not verified"; avatar ve demo 2FA açıkça demo olarak etiketli | Google Misleading Claims, Apple 2.3.1 |
 | Backend | Hesap, sipariş, teslimat ve gerçek bakiye sunucusu yok | Ürün vaadi karşılanmıyor |
 
 Kaynaklar: [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (özellikle 2.1, 2.2, 2.3.1, 3.1.1, 5.1.1) · [Google Play Deceptive Behavior](https://support.google.com/googleplay/android-developer/answer/17006354) · [Google Play Metadata](https://support.google.com/googleplay/android-developer/answer/9898842).
@@ -29,15 +29,15 @@ Kaynaklar: [Apple App Review Guidelines](https://developer.apple.com/app-store/r
 
 ### Public demo (Seçenek B) için zorunlu düzeltmeler
 
-1. **Sahte ödemeyi kaldır:** 1 € ekranı, kart/PayPal seçenekleri ve "€1 paid" ifadesi demo build'de görünmesin (veya tamamen kaldırılsın).
-2. **Gerçek kazanç iddialarını kaldır:** "gerçek ürünlere çevir", "≈ € değerinde", "In-store value", "payout" gibi ifadeleri "sanal demo puanı" diliyle değiştir; market/cüzdan/transfer ekranlarında "Simülasyon" etiketi göster.
-3. **Kimlik doğrulamayı düzelt:** "Identity verified" ve gerçek özçekim doğrulaması izlenimi veren metinleri kaldır; demo kodu ve sahte 2FA'yı açıkça "demo" olarak etiketle.
+1. **Sahte ödemeyi kaldır (yapıldı):** 1 € ekranı, kart/PayPal seçenekleri ve "€1 paid" ifadesi demo build'den kaldırıldı; kayıt 4. adımı ödeme almadan "Demo access — no payment" diyor.
+2. **Gerçek kazanç iddialarını kaldır (yapıldı):** "gerçek ürünlere çevir", "≈ € değerinde", "In-store value", "payout" ifadeleri "sanal demo puanı" diliyle değiştirildi; market/cüzdan/transfer ekranları "demo/simülasyon" etiketli.
+3. **Kimlik doğrulamayı düzelt (yapıldı):** "Identity verified" yerine "Demo profile · not verified" yazıyor; özçekim yerine isteğe bağlı demo avatarı, sabit 2FA kodu açıkça "demo" olarak etiketli.
 4. **İlk açılışta demo bildirimi:** "Bu bir demodur; gerçek ödeme, ürün veya ödül yoktur" ekranı/banner'ı ekle; mağaza adında "Demo" kalsın.
 5. **Mağaza formları:** `store/forms/` içindeki "No data collected / Data Not Collected" cevapları, içerik derecelendirmesi ve inceleme notları.
 6. **Hukuki sayfalar:** yer tutucuları doldur, hukukçu incelemesi yap, herkese açık HTTPS adresinde yayımla.
 7. **Görselleri yenile:** arayüz düzeltildikten sonra `npm run store:assets` ile ekran görüntülerini yeniden üret; eski "11,00 € değerinde" görüntüsü mağazada kullanılmamalı.
 
-> Not: Bu paketteki ekran görüntüleri ve açıklamalar mevcut **demo** arayüzünden üretilmiştir. Açıklamalar dürüst demo dilinde yazılmıştır; ancak ekran görüntülerinde arayüzün kendi "€ değerinde" gibi ifadeleri görünür. Public listelemeden önce 1–7 adımlarını uygulayıp görselleri yenileyin.
+> Not: 1–3. adımlar uygulandı ve ekran görüntüleri `npm run store:assets` ile yeniden üretildi. Kalan adımlar (4–6: ilk açılış demo bildirimi, mağaza formlarının son kontrolü, hukuki sayfa yer tutucuları) public listelemeden önce tamamlanmalıdır.
 
 ## 2. Paket durumu (özet)
 
