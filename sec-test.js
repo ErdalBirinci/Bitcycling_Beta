@@ -40,22 +40,40 @@ check('server: sadece GET/HEAD', /Method Not Allowed/, serverSrc);
   record('baslik: ' + h, serverSrc.includes(h) ? 'PASS' : 'FAIL', ''));
 
 // CSP gereksinimleri
+const vm = require('vm');
 const cspM = /const csp = \[([\s\S]*?)\]\.join\('; '\)/.exec(serverSrc);
 const cspSrc = cspM ? cspM[1] : '';
-record('CSP: script-src CDN izni', cspSrc.includes('unpkg.com') && cspSrc.includes('cdn.jsdelivr.net') ? 'PASS' : 'FAIL', '');
-record('CSP: style-src unpkg izni', cspSrc.includes('unpkg.com') ? 'PASS' : 'FAIL', '');
-record('CSP: object-src none', cspSrc.includes("object-src 'none'") ? 'PASS' : 'FAIL', '');
-record('CSP: base-uri self', cspSrc.includes("base-uri 'self'") ? 'PASS' : 'FAIL', '');
+let cspJoined = '';
+try { cspJoined = vm.runInNewContext('[' + cspSrc + "].join('; ')"); } catch {}
+record("CSP: script-src sadece 'self' (CDN yok)", /(^|; )script-src 'self'(;|$)/.test(cspJoined) && !/script-src[^;]*(unpkg|jsdelivr|cdnjs|googleapis)/.test(cspJoined) ? 'PASS' : 'FAIL', '');
+record("CSP: style-src sadece 'self' + unsafe-inline", /(^|; )style-src 'self' 'unsafe-inline'(;|$)/.test(cspJoined) ? 'PASS' : 'FAIL', '');
+record('CSP: object-src none', cspJoined.includes("object-src 'none'") ? 'PASS' : 'FAIL', '');
+record('CSP: base-uri self', cspJoined.includes("base-uri 'self'") ? 'PASS' : 'FAIL', '');
 
 // guvenlik sertlestirmeleri (regresyon korumasi)
 const apiSrc = fs.readFileSync(path.join(ROOT, 'api.js'), 'utf8');
-const htmlSrc = ['index.html', 'web.html', 'investor-deck.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
-record("CSP: script-src 'unsafe-inline' YOK", /script-src[^;]*'unsafe-inline'/.test(cspSrc) ? 'FAIL' : 'PASS', '');
+const htmlSrc = ['index.html', 'web.html', 'investor-deck.html', 'privacy.html'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+record("CSP: script-src 'unsafe-inline' YOK", /script-src[^;]*'unsafe-inline'/.test(cspJoined) ? 'FAIL' : 'PASS', '');
 record('HTML: satir ici event handler YOK', htmlSrc.some(h => / on[a-z]+="/.test(h)) ? 'FAIL' : 'PASS', '');
 record('HTML: satir ici <script> YOK', htmlSrc.some(h => /<script>(?!<\/script>)/.test(h)) ? 'FAIL' : 'PASS', '');
 record('api.js: endpoint kok dogrulamasi (OK_ORIGIN)', /OK_ORIGIN/.test(apiSrc) ? 'PASS' : 'FAIL', '');
 record('web.js: safeUrl/escAttr yardimcisi', /const safeUrl = /.test(webSrc) && /const escAttr = /.test(webSrc) ? 'PASS' : 'FAIL', '');
 record("app.js: escape'siz \${n.text}/\${r.n} sinki YOK", /\$\{n\.text\}/.test(appSrc) || /\$\{r\.n\}/.test(appSrc) ? 'FAIL' : 'PASS', '');
+record('app.js: GPS hatasi sadece izin reddinde simulasyona duser', /function onGpsErr\(err\)/.test(appSrc) && /err\.code === 1/.test(appSrc) && !/watchId === 'pending'/.test(appSrc) ? 'PASS' : 'FAIL', '');
+const nativeSrc = fs.readFileSync(path.join(ROOT, 'native.js'), 'utf8');
+record('native.js: exact alarm ekranini acmadan bildirim gonderir', /isExactNotification: false/.test(nativeSrc) ? 'PASS' : 'FAIL', '');
+record('native.js: paylasim iptali hata toastina yol acmaz', /cancel/i.test(nativeSrc) ? 'PASS' : 'FAIL', '');
+
+// self-hosted runtime: no CDN dependency, everything lives under vendor/
+const VENDOR = ['vendor/fonts.css', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js',
+  'vendor/jsqr/jsQR.js', 'vendor/three/three.min.js'];
+const missingVendor = VENDOR.filter(f => !fs.existsSync(path.join(ROOT, f)));
+record('vendor: tum kutuphaneler yerel', missingVendor.length ? 'FAIL' : 'PASS', missingVendor.join(', '));
+const htmlNoCdn = htmlSrc.every(h => !/(src|href)="https:\/\/(unpkg|cdn\.jsdelivr|cdnjs|fonts\.googleapis)/.test(h));
+record('HTML: harici CDN script/css/font YOK', htmlNoCdn ? 'PASS' : 'FAIL', '');
+const appNoCdn = ![appSrc, webSrc, fs.readFileSync(path.join(ROOT, 'three-scene.js'), 'utf8')].some(s =>
+  /https:\/\/(unpkg|cdn\.jsdelivr|cdnjs|fonts\.googleapis)/.test(s));
+record('JS: harici CDN referansi YOK', appNoCdn ? 'PASS' : 'FAIL', '');
 
 /* ---------- ag seviyesi testleri ---------- */
 function req(p, method) {
@@ -78,13 +96,18 @@ function req(p, method) {
 }
 
 (async function () {
-  const NORMAL = ['/', '/index.html', '/app.js', '/web.js', '/styles.css', '/web.css', '/sw.js', '/api.js', '/manifest.webmanifest', '/icon.svg'];
+  const NORMAL = ['/', '/index.html', '/app.js', '/web.js', '/styles.css', '/web.css', '/sw.js', '/api.js', '/manifest.webmanifest', '/icon.svg',
+    '/web.html', '/privacy.html', '/i18n.js', '/native.js', '/three-scene.js', '/pixel-video.js',
+    '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png',
+    '/vendor/fonts.css', '/vendor/leaflet/leaflet.css', '/vendor/leaflet/leaflet.js',
+    '/vendor/jsqr/jsQR.js', '/vendor/three/three.min.js'];
   for (const p of NORMAL) {
     const r = await req(p);
     record('normal: ' + p, r.code === 200 ? 'PASS' : 'FAIL', 'HTTP ' + r.code);
   }
 
-  const SENSITIVE = ['/server.js', '/sync-demo.ps1', '/package.json', '/.git/config', '/.gitignore', '/README.md', '/CSCE.md', '/DEPLOYMENT.md', '/OPERATIONS.md', '/APP.md', '/node_modules/express/index.js'];
+  const SENSITIVE = ['/server.js', '/sync-demo.ps1', '/package.json', '/.git/config', '/.gitignore', '/README.md', '/CSCE.md', '/DEPLOYMENT.md', '/OPERATIONS.md', '/APP.md', '/node_modules/express/index.js',
+    '/capacitor.config.json', '/scripts/build-www.mjs', '/scripts/fetch-vendor.mjs', '/android/app/build.gradle', '/ios/App/App/Info.plist', '/www/index.html'];
   for (const p of SENSITIVE) {
     const r = await req(p);
     record('sizinti kapali: ' + p, (r.code === 403 || r.code === 404) ? 'PASS' : 'FAIL', 'HTTP ' + r.code);
@@ -124,6 +147,7 @@ function req(p, method) {
   // basliklarin gercekten yanitta olmasi
   const idx = await req('/');
   record('yanit: CSP basligi', /content-security-policy/i.test(idx.headers) ? 'PASS' : 'FAIL', '');
+  record('yanit: CSP script-src sadece self', /content-security-policy:[^\r\n]*script-src 'self'(;|\r|$)/i.test(idx.headers) ? 'PASS' : 'FAIL', '');
   record('yanit: nosniff', /x-content-type-options:\s*nosniff/i.test(idx.headers) ? 'PASS' : 'FAIL', '');
   record('yanit: X-Frame-Options DENY', /x-frame-options:\s*deny/i.test(idx.headers) ? 'PASS' : 'FAIL', '');
 

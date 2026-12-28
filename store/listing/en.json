@@ -1,0 +1,16 @@
+{
+  "locale": "en",
+  "appName": "Bitcycling: Ride Demo",
+  "appleSubtitle": "Offline cycling demo",
+  "playShortDescription": "Pedal, earn virtual BTCYC. Offline demo; no real money or products.",
+  "promoText": "Pedal and earn virtual BTCYC in an offline demo. No real money or products.",
+  "keywords": "cycling,ride,GPS,fitness,rewards,gamification,demo,route,offline",
+  "category": { "googlePlay": "Health & Fitness", "appStorePrimary": "Health & Fitness", "appStoreSecondary": "Lifestyle" },
+  "fullDescription": "Bitcycling is an offline demo app that turns cycling into a game. Pedal, earn virtual BTCYC and explore the ride, market, events and wallet screens.\n\nIMPORTANT: THIS IS A DEMO\n• BTCYC is a virtual point; it is not real money and cannot be cashed out.\n• There are no real products, rewards or deliveries; the market and wallet screens are simulations.\n• No real payment is taken: the demo is free and has no payment screen or card fields.\n• Your account is not saved to a server; all data stays on your device. There is no server account, real identity verification or real money transfer.\n• The 6-digit verification code is a demo code shown inside the app.\n\nWHAT IS INSIDE?\n• Ride screen: speed, distance, time and route tracking in simulation mode, with a 40 km/h speed cap and a 100 km daily earning cap.\n• Real GPS mode: uses your location if you allow it and shows your ride route on the map.\n• QR events: QR scan simulation with the camera or a demo button, plus bonus points.\n• Quests, badges, daily streaks and a level system.\n• Market: simulated purchase of products with virtual BTCYC.\n• Wallet: balance, transaction history, address copy and transfer simulation.\n• Events: bike festivals, contests, clubs and monthly leaderboards (with demo data).\n• Dark mode, English and Turkish interface.\n\nPRIVACY\nDemo data is stored in your device's local storage. You can erase all progress with \"Reset demo data\". Camera, photo and location permissions are requested only when you use the matching feature; that data is not sent off your device. Map tiles load from OpenStreetMap servers. See the privacy policy for details.\n\nHEALTH AND SAFETY\nBitcycling is not a medical device and does not give health or training advice. Do not look at your phone while riding; follow traffic rules and wear a helmet.\n\nFEEDBACK\nYour feedback helps us improve this demo: support@YOUR-DOMAIN",
+  "releaseNotes": "First demo release: offline ride simulation, virtual BTCYC, market, events, wallet and English/Turkish interface.",
+  "supportEmail": "support@YOUR-DOMAIN",
+  "supportUrl": "https://YOUR-DOMAIN/",
+  "privacyUrl": "https://YOUR-DOMAIN/privacy.html",
+  "termsUrl": "https://YOUR-DOMAIN/terms.html",
+  "marketingUrl": "https://YOUR-DOMAIN/"
+}

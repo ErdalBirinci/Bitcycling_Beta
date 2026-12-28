@@ -11,7 +11,9 @@
 (function () {
   'use strict';
 
-  const CANVAS_ID = 'threeBg';
+  /* the PWA uses #threeBg, the landing page uses #threeBgLanding */
+  const CANVAS_IDS = ['threeBg', 'threeBgLanding'];
+  const canvasEl = () => CANVAS_IDS.map(id => document.getElementById(id)).find(Boolean) || null;
   let scene, camera, renderer, terrain, wheel, particles, clock;
   let mouse = { x: 0, y: 0 };
   let rafId;
@@ -27,14 +29,14 @@
   };
 
   function init() {
-    /* CDN guard: three.min.js can fail to load (offline / CDN outage) - never throw, just hide */
+    /* guard: three.min.js or WebGL can be unavailable (old WebView / no GPU) - never throw, just hide */
     if (typeof THREE === 'undefined') {
       window.__threeFailed = true;
-      const gone = document.getElementById(CANVAS_ID);
+      const gone = canvasEl();
       if (gone) gone.remove();
       return;
     }
-    const container = document.getElementById(CANVAS_ID);
+    const container = canvasEl();
     if (!container) return;
 
     container.style.position = 'absolute';
@@ -60,7 +62,13 @@
     camera.lookAt(0, 0, 0);
 
     // ---------- Renderer ----------
-    renderer = new THREE.WebGLRenderer({ canvas: document.getElementById(CANVAS_ID), antialias: true, alpha: false, powerPreference: 'high-performance' });
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: container, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    } catch (err) {
+      window.__threeFailed = true;
+      container.remove();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
@@ -312,9 +320,10 @@
   };
 
   // Auto-init when DOM ready
+  const safeInit = () => { try { init(); } catch (err) { window.__threeFailed = true; } };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', safeInit);
   } else {
-    init();
+    safeInit();
   }
 })();

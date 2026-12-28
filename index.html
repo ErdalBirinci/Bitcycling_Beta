@@ -2,18 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#059669" />
-<meta name="description" content="Bitcycling — pedal to earn BTCYC and redeem them for real products." />
+<meta name="description" content="Bitcycling — offline cycling demo. Pedal, earn virtual BTCYC points and try the simulated market, events and wallet." />
 <title>Bitcycling — Ride to Earn</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Bitcycling" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="icon.svg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+<link rel="stylesheet" href="vendor/fonts.css" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -34,12 +37,12 @@
             <svg viewBox="0 0 48 48" fill="none"><circle cx="13" cy="32" r="9" stroke="currentColor" stroke-width="3"/><circle cx="35" cy="32" r="9" stroke="currentColor" stroke-width="3"/><path d="M13 32l8-16h9l5 16M21 16l10 16M24 12h7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <h1 class="brand-title">Bitcycling</h1>
-          <p class="brand-tag">Ride, earn <strong>BTCYC</strong>, redeem them for real products.</p>
+          <p class="brand-tag">Ride, earn <strong>BTCYC</strong>, try the demo market.</p>
         </div>
 
         <div class="feature-strip">
           <div class="feature"><span class="feature-ico" data-ico="bike"></span><div><b>20 km = 1 BTCYC</b><small>Automatic GPS tracking</small></div></div>
-          <div class="feature"><span class="feature-ico" data-ico="bag"></span><div><b>Real products</b><small>Trade and pay in the market</small></div></div>
+          <div class="feature"><span class="feature-ico" data-ico="bag"></span><div><b>Demo market</b><small>Simulated trades with demo points</small></div></div>
           <div class="feature"><span class="feature-ico" data-ico="ticket"></span><div><b>QR &amp; Bike Fest</b><small>Extra bonus earnings</small></div></div>
         </div>
 
@@ -55,15 +58,15 @@
         <button class="icon-btn auth-back" data-auth-back aria-label="Back">←</button>
         <div class="auth-head">
           <span class="step-pill">Sign up · 4 steps</span>
-          <h2>Join with your real details</h2>
-          <p>BTCYC balances are tied to a real identity. Fake details, multiple accounts and limit abuse lead to a permanent ban.</p>
+          <h2>Join the demo profile</h2>
+          <p>This demo keeps your profile on this device only. No real identity check is made.</p>
         </div>
 
         <ol class="stepper" id="signupStepper">
           <li class="is-on"><span>1</span>Details</li>
-          <li><span>2</span>Selfie</li>
+          <li><span>2</span>Avatar</li>
           <li><span>3</span>2FA</li>
-          <li><span>4</span>Access</li>
+          <li><span>4</span>Ready</li>
         </ol>
 
         <!-- 1: details -->
@@ -81,7 +84,7 @@
             <div class="selfie-preview" id="selfiePreview">
               <span class="selfie-placeholder" data-ico="smile"></span>
             </div>
-            <p class="selfie-note">Upload a selfie taken with your own phone. Your profile photo is matched with your BTCYC account.</p>
+            <p class="selfie-note">Optional demo avatar. Pick any image; no identity check is made and the image stays on this device.</p>
             <div class="row gap">
               <label class="btn btn-soft">Take with camera<input type="file" id="selfieCam" accept="image/*" capture="user" hidden /></label>
               <label class="btn btn-soft">Choose from gallery<input type="file" id="selfieFile" accept="image/*" hidden /></label>
@@ -93,30 +96,26 @@
         <div class="signup-step" data-step="3">
           <div class="panel panel-tint">
             <b>Two-factor authentication</b>
-            <p>We sent a 6-digit code to your phone. <span class="mono">Demo code: 240519</span></p>
+            <p>No SMS is sent in this demo. <span class="mono">Demo code: 240519</span></p>
             <div class="otp-row" id="otpRow">
               <input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" />
             </div>
-            <p class="field-hint" id="otpHint">2FA is required for sign-up and login.</p>
+            <p class="field-hint" id="otpHint">This demo code is fixed and is not a real security check.</p>
           </div>
         </div>
 
-        <!-- 4: access fee -->
+        <!-- 4: demo access (no payment) -->
         <div class="signup-step" data-step="4">
-          <div class="price-card">
-            <span class="price-tag">App access</span>
-            <div class="price"><span class="cur">€</span>1</div>
-            <p>One-time download fee · no subscription</p>
+          <div class="panel panel-tint">
+            <b>Demo access — no payment</b>
+            <p>This demo is free. No card, PayPal or mobile payment is requested, and no money is taken.</p>
             <ul class="price-list">
-              <li>Unlimited GPS distance tracking</li>
-              <li>BTCYC earning and market trades</li>
-              <li>QR events &amp; Bike Fest entry</li>
+              <li>Ride in simulation or with real GPS</li>
+              <li>Earn virtual BTCYC points</li>
+              <li>Try the demo market, events and wallet</li>
             </ul>
-            <div class="pay-methods">
-              <span class="pay-chip is-on"><i data-ico="card"></i> Card</span><span class="pay-chip"><i data-ico="phone"></i> Mobile payment</span><span class="pay-chip"><i data-ico="wallet"></i> PayPal</span>
-            </div>
           </div>
-          <p class="field-hint">This demo takes no real payment; access is granted instantly.</p>
+          <p class="field-hint">All data stays on this device. You can reset it any time in Profile.</p>
         </div>
 
         <div class="auth-actions">
@@ -130,7 +129,7 @@
         <div class="auth-head">
           <span class="step-pill">Log in</span>
           <h2>Welcome back</h2>
-          <p>Sign in with your email and password, then confirm your 2FA code.</p>
+          <p>Enter any email, then the demo code. No real account exists.</p>
         </div>
         <label class="field"><span>Email</span><input type="email" id="liEmail" placeholder="name@example.com" /></label>
         <label class="field"><span>Password</span><input type="password" id="liPass" placeholder="••••••••" value="bitcycling" /></label>
@@ -180,7 +179,7 @@
             <div>
               <p class="eyebrow" id="greetEyebrow">Good morning</p>
               <h2 class="greet" id="greetName">Hello</h2>
-              <span class="streak-chip" id="streakChip"><i data-ico="flame"></i> <b id="streakNum">1</b>-day streak</span>
+              <span class="streak-chip" id="streakChip"><i data-ico="flame"></i> <b id="streakNum">1</b> <span id="streakLbl">day streak</span></span>
             </div>
             <button class="avatar" data-nav="profile" id="homeAvatar">B</button>
           </div>
@@ -191,7 +190,7 @@
               <div>
                 <span class="hero-label">YOUR BTCYC BALANCE</span>
                 <div class="hero-value"><span class="coin big">₿</span><b id="heroBalance">0.00</b></div>
-                <span class="hero-fiat" id="heroFiat">≈ 0.00 € in value</span>
+                <span class="hero-fiat" id="heroFiat">demo points · no cash value</span>
               </div>
               <div class="ring" id="dailyRing">
                 <svg viewBox="0 0 96 96">
@@ -390,14 +389,14 @@
 
           <div class="promo" data-cat-jump="bike">
             <div class="promo-text">
-              <span class="promo-tag">Store rental</span>
-              <b>Put your brand in the spotlight</b>
-              <p>Bike companies open virtual stores in the market section and sell their products to BTCYC holders for a monthly rent.</p>
+              <span class="promo-tag">Demo feature</span>
+              <b>Demo market</b>
+              <p>Stores and products here are sample data. Trades are simulated with virtual BTCYC points; nothing is shipped or delivered.</p>
             </div>
             <span class="promo-ico" data-ico="store"></span>
           </div>
 
-          <div class="section-head"><h3 id="marketCount">Products</h3><span class="badge badge-gold">Trade with BTCYC</span></div>
+          <div class="section-head"><h3 id="marketCount">Products</h3><span class="badge badge-gold">Simulated trades</span></div>
           <div class="product-grid" id="productGrid"></div>
 
           <div class="section-head"><h3>My trades</h3></div>
@@ -490,7 +489,7 @@
             <div class="wallet-meta">
               <div><small>Total earned</small><b id="walletEarned">0.00</b></div>
               <div><small>Spent</small><b id="walletSpent">0.00</b></div>
-              <div><small>≈ Euro</small><b id="walletFiat">€0.00</b></div>
+              <div><small>Real value</small><b id="walletFiat">None (demo)</b></div>
             </div>
           </div>
 
@@ -500,10 +499,10 @@
               <button class="btn btn-link btn-sm" id="copyAddr">Copy</button>
             </div>
             <div class="addr-code" id="walletAddr">BCYC-••••-••••</div>
-            <p class="addr-note">Every Bitcycling user has a unique wallet. Share your address to receive BTCYC.</p>
+            <p class="addr-note">Demo wallet code. It exists only on this device; no real transfers are possible.</p>
             <div class="addr-actions">
               <button class="btn btn-primary" id="sendBtn">Send transfer</button>
-              <button class="btn btn-soft" id="receiveBtn">Get my address</button>
+              <button class="btn btn-soft" id="receiveBtn">Show demo code</button>
             </div>
           </div>
 
@@ -522,7 +521,7 @@
           </div>
 
           <div class="list-card" id="walletLedger"></div>
-          <p class="foot-note">BTCYC aims to gain commodity value over the long term; cash transactions will be possible once it is listed on crypto exchanges.</p>
+          <p class="foot-note">BTCYC is a virtual demo point. It has no cash value and cannot be sold or exchanged.</p>
         </section>
 
         <!-- ---------- PROFILE ---------- -->
@@ -535,8 +534,8 @@
               <span id="profilePhone">—</span>
             </div>
             <div class="verify-row">
-              <span class="pill pill-green" id="pillVerified">✓ Identity verified</span>
-              <span class="pill pill-blue" id="pill2fa">2FA on</span>
+              <span class="pill pill-green" id="pillVerified">✓ Demo profile · not verified</span>
+              <span class="pill pill-blue" id="pill2fa">Demo 2FA on</span>
               <span class="pill pill-gold" id="levelPill">★ Lv.—</span>
             </div>
           </div>
@@ -544,7 +543,7 @@
           <div class="section-head"><h3>Account security</h3></div>
           <div class="list-card">
             <div class="row-item">
-              <div><b>Two-factor authentication</b><small>SMS + app code</small></div>
+              <div><b>Two-factor authentication</b><small>Demo code only, no SMS</small></div>
               <label class="switch"><input type="checkbox" id="toggle2fa" checked /><i></i></label>
             </div>
             <div class="row-item">
@@ -552,11 +551,11 @@
               <span class="pill pill-green" id="violationPill">Clean</span>
             </div>
             <div class="row-item">
-              <div><b>Multi-account check</b><small>Monitored via device and location signature</small></div>
-              <span class="pill pill-green">Single account</span>
+              <div><b>Multi-account check</b><small>Not checked in this demo</small></div>
+              <span class="pill pill-green">Demo only</span>
             </div>
             <div class="row-item">
-              <div><b>Profile selfie</b><small>Upload a new selfie</small></div>
+              <div><b>Demo avatar</b><small>Optional image, stored on this device</small></div>
               <label class="btn btn-soft btn-sm">Upload<input type="file" id="profileSelfie" accept="image/*" hidden /></label>
             </div>
           </div>
@@ -605,15 +604,15 @@
           </div>
           <div class="list-card" id="friendList" style="margin-top:10px"></div>
 
-          <div class="section-head"><h3>Access and payments</h3></div>
+          <div class="section-head"><h3>Access</h3></div>
           <div class="list-card">
             <div class="row-item">
-              <div><b>App access fee</b><small>One-time · Mar 1, 2026</small></div>
-              <span class="pill pill-green">€1 paid</span>
+              <div><b>App access</b><small>No payment is taken in this demo</small></div>
+              <span class="pill pill-green">Free demo</span>
             </div>
             <div class="row-item">
-              <div><b>Data partnerships</b><small>Sharing of engagement user data (6 months)</small></div>
-              <label class="switch"><input type="checkbox" id="toggleData" /><i></i></label>
+              <div><b>Data partnerships</b><small>Not available in this demo</small></div>
+              <label class="switch"><input type="checkbox" id="toggleData" disabled /><i></i></label>
             </div>
           </div>
 
@@ -633,6 +632,7 @@
             </div>
             <div class="row-item"><div><b>Daily transfer limit</b><small>Sent today</small></div><span class="mono muted" id="transferLeft">100 / 100</span></div>
             <div class="row-item"><div><b>Wallet transfers</b><small>All transfers protected by 2FA</small></div><span class="pill pill-green">Secure</span></div>
+            <a class="row-item row-btn" id="privacyLink" href="privacy.html" target="_blank" rel="noopener"><div><b>Privacy policy</b><small>How your data is handled</small></div><span class="row-ico" data-ico="shield"></span></a>
             <button class="row-item row-btn" id="resetBtn"><div><b class="danger">Reset demo data</b><small>Deletes all progress</small></div><span>↺</span></button>
             <button class="row-item row-btn" id="logoutBtn"><div><b>Log out</b><small>Sign out</small></div><span class="row-ico" data-ico="power"></span></button>
           </div>
@@ -681,7 +681,7 @@
           <button class="btn btn-primary btn-lg" id="appealBtn">Appeal</button>
           <button class="btn btn-soft btn-lg" id="suspendDemo">Demo: reopen account</button>
         </div>
-        <p class="field-hint">Appeals are reviewed within 48 hours. Verified accounts are reopened.</p>
+        <p class="field-hint">Demo only: no review takes place. Use the demo button to reopen the account.</p>
       </div>
     </div>
 
@@ -690,7 +690,7 @@
       <div class="ob-card">
         <div class="ob-ic" id="obIc"></div>
         <h3 id="obTitle">Welcome to Bitcycling</h3>
-        <p id="obText">Ride a bike, earn BTCYC, spend them on real rewards. Every 20 km is worth 1 BTCYC.</p>
+        <p id="obText">Ride a bike and earn virtual BTCYC demo points. Every 20 km is worth 1 BTCYC.</p>
         <div class="ob-goal" id="obGoal" hidden>
           <button class="ob-g" data-goal="10">10 km/day</button>
           <button class="ob-g on" data-goal="25">25 km/day</button>
@@ -706,11 +706,12 @@
       </div>
     </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/jsqr/jsQR.js"></script>
+<script src="vendor/three/three.min.js"></script>
 <script src="three-scene.js"></script>
 <script src="api.js"></script>
+<script src="native.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

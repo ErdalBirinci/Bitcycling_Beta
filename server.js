@@ -26,7 +26,8 @@ const types = {
 // server itself, the demo sync script, git objects and any build output.
 // Refuse these by basename plus extension.
 const BLOCKED_EXT = ['.ps1', '.sh', '.cmd', '.bat', '.map', '.log', '.md', '.mjs', '.cjs', '.yml', '.yaml', '.env'];
-const BLOCKED_BASE = ['server.js', 'package.json', 'package-lock.json', 'sync-demo.ps1', '.gitignore', '.git', 'node_modules', 'vercel.json', 'netlify.toml'];
+const BLOCKED_BASE = ['server.js', 'package.json', 'package-lock.json', 'sync-demo.ps1', '.gitignore', '.git', 'node_modules', 'vercel.json', 'netlify.toml',
+  'capacitor.config.json', 'android', 'ios', 'www', 'scripts'];
 const blocked = p => {
   const norm = p.replace(/\\/g, '/').split('/');
   const base = norm[norm.length - 1].toLowerCase();
@@ -38,14 +39,14 @@ const blocked = p => {
 /* ---------- security headers ---------- */
 const csp = [
   "default-src 'self'",
-  // strict by design: no inline scripts or inline handlers anywhere in the app,
-  // so 'unsafe-inline' stays out of script-src (injected <script>/on* markup is blocked)
-  "script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-  // Leaflet ships its own stylesheet from unpkg; jsdelivr also serves one.
-  // Verified in the browser: without these, the map CSS is blocked and the
-  // Ride view renders with no map.
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net",
-  "font-src 'self' https://fonts.gstatic.com data:",
+  // style attributes are inline, so style-src keeps the inline keyword
+  // strict by design: no inline scripts or inline handlers anywhere in the app
+  // (injected <script>/on* markup is blocked). Every script, stylesheet and font
+  // is self-hosted under vendor/ (works offline, inside the Android/iOS WebView
+  // and on GitHub Pages), so script-src is 'self' only.
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   // camera selfie is a data:image; map tiles come from the CDN
   "img-src 'self' data: blob: https:",
   "connect-src 'self'",

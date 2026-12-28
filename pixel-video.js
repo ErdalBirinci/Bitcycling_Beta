@@ -90,10 +90,11 @@
   };
   const CW = 6; // glyph pitch (5 px + 1 px gap)
 
+  const tr = s => (window.translateUI ? window.translateUI(String(s)) : String(s));
   function textW(s, sc) { return s.length * CW * sc - sc; }
   function drawText(s, x, y, color, sc, align) {
     sc = sc || 1;
-    s = String(s).toUpperCase();
+    s = String(tr(s)).toUpperCase();
     let sx = x;
     if (align === 'c') sx = Math.round(x - textW(s, sc) / 2);
     else if (align === 'r') sx = Math.round(x - textW(s, sc));
@@ -109,6 +110,7 @@
     return sx + textW(s, sc);
   }
   function typeText(s, p, x, y, color, sc, align) {
+    s = String(tr(s));
     const n = Math.max(0, Math.min(s.length, Math.floor(s.length * Math.min(1, p * 1.6))));
     if (n > 0) drawText(s.slice(0, n), x, y, color, sc, align);
   }
@@ -323,6 +325,7 @@
     drawText(s, W / 2, H - 12, C.emSoft, 1, 'c');
   }
   function hudTag(s, x, y) {
+    s = String(tr(s));
     const w = textW(s, 1) + 8;
     rect(x, y, w, 11, C.panel);
     drawText(s, x + 4, y + 2, C.gold, 1);
@@ -710,4 +713,5 @@
   /* static first frame for reduced-motion users (they press play) */
   render();
   updateUI();
+  window.addEventListener('bitcycling:lang', () => { render(); });
 })();

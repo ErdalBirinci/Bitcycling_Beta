@@ -1,0 +1,16 @@
+{
+  "locale": "tr",
+  "appName": "Bitcycling: Sürüş Demo",
+  "appleSubtitle": "Sanal ödüllü bisiklet demosu",
+  "playShortDescription": "Bisiklet sür, sanal BTCYC kazan. Çevrimdışı demo; gerçek para veya ürün yok.",
+  "promoText": "Pedal çevir, sanal BTCYC kazan. Çevrimdışı demo; gerçek para veya ürün yok.",
+  "keywords": "bisiklet,sürüş,GPS,antrenman,ödül,oyunlaştırma,demo,sağlık,rota",
+  "category": { "googlePlay": "Health & Fitness", "appStorePrimary": "Health & Fitness", "appStoreSecondary": "Lifestyle" },
+  "fullDescription": "Bitcycling, bisiklet sürmeyi oyunlaştıran çevrimdışı bir demo uygulamasıdır. Pedal çevir, sanal BTCYC kazan ve uygulama içindeki sürüş, market, etkinlik ve cüzdan ekranlarını keşfet.\n\nÖNEMLİ: BU SÜRÜM BİR DEMODUR\n• BTCYC sanal bir puandır; gerçek para değildir, nakde çevrilemez.\n• Gerçek ürün, ödül veya teslimat yoktur; market ve cüzdan ekranları simülasyondur.\n• Gerçek ödeme alınmaz: demo ücretsizdir; ödeme ekranı veya kart alanı yoktur.\n• Hesap sunucuya kaydedilmez; tüm veriler cihazında kalır. Sunucu hesabı, gerçek kimlik doğrulama veya gerçek para transferi yoktur.\n• 6 haneli doğrulama kodu demo kodudur ve uygulama içinde gösterilir.\n\nNELER VAR?\n• Sürüş ekranı: Simülasyon modunda hız, mesafe, süre ve rota takibi; 40 km/s hız sınırı ve günlük 100 km kazanç sınırı.\n• Gerçek GPS modu: İzin verirsen konumunu kullanır ve sürüş rotanı haritada gösterir.\n• QR etkinlikleri: Kamera veya demo düğmesiyle QR kod tarama simülasyonu ve bonus puanlar.\n• Görevler, rozetler, günlük seri ve seviye sistemi.\n• Market: Ürünleri sanal BTCYC ile satın alma simülasyonu.\n• Cüzdan: Bakiye, işlem geçmişi, adres kopyalama ve transfer simülasyonu.\n• Etkinlikler: Bisiklet festivalleri, yarışmalar, kulüpler ve aylık liderlik tabloları (demo verileriyle).\n• Karanlık mod, Türkçe ve İngilizce arayüz.\n\nGİZLİLİK\nBu demodaki veriler cihazının yerel depolamasında tutulur. \"Demo verisini sıfırla\" ile tüm ilerlemeyi silebilirsin. Kamera, fotoğraf ve konum izinleri yalnızca ilgili özelliği kullanırken istenir; bu veriler cihazdan dışarı gönderilmez. Harita karoları OpenStreetMap sunucularından yüklenir. Ayrıntılar için gizlilik politikasına bak.\n\nSAĞLIK VE GÜVENLİK\nBitcycling tıbbi bir cihaz değildir; sağlık veya antrenman tavsiyesi vermez. Sürüş sırasında telefonuna bakma; trafik kurallarına uy ve kask tak.\n\nGERİ BİLDİRİM\nGörüşlerin bu demoyu geliştirmemize yardımcı olur: destek@YOUR-DOMAIN",
+  "releaseNotes": "İlk demo sürümü: çevrimdışı sürüş simülasyonu, sanal BTCYC, market, etkinlikler, cüzdan ve Türkçe/İngilizce arayüz.",
+  "supportEmail": "destek@YOUR-DOMAIN",
+  "supportUrl": "https://YOUR-DOMAIN/",
+  "privacyUrl": "https://YOUR-DOMAIN/privacy-tr.html",
+  "termsUrl": "https://YOUR-DOMAIN/terms.html",
+  "marketingUrl": "https://YOUR-DOMAIN/"
+}

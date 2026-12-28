@@ -1,0 +1,5 @@
+/* Turkish permission prompts and strings shown by iOS. */
+
+"NSLocationWhenInUseUsageDescription" = "Bitcycling, GPS sürüşü sırasında mesafeyi ve hızı ölçmek ve BTCYC kazandırmak için konumunuzu kullanır.";
+"NSCameraUsageDescription" = "Bitcycling, kayıt selfie'niz, profil fotoğrafınız ve QR kod taraması için kamerayı kullanır.";
+"NSPhotoLibraryUsageDescription" = "Bitcycling, profiliniz için galerinizden bir selfie fotoğrafı seçmenize izin verir.";

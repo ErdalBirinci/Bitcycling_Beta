@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#059669" />
+<title>Gizlilik Politikası · Bitcycling</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="vendor/fonts.css" />
+<style>
+  :root{--emerald:#059669;--emerald-deep:#047857;--ink:#0E1B17;--muted:#5B6F68;--bg:#F2F6F4;--surface:#fff;--line:#DDEAE4;--gold:#E9A23B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  a{color:var(--emerald-deep);font-weight:700;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{border-bottom:1px solid var(--line);background:rgba(255,255,255,.8);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+  .top-in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",Manrope,sans-serif;font-weight:700;font-size:1.1rem;color:var(--ink)}
+  .brand img{width:32px;height:32px;border-radius:9px}
+  main{max-width:860px;margin:0 auto;padding:38px 22px 70px}
+  .kicker{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald-deep);background:#E4F5EE;border:1px solid #CBEADF;padding:5px 12px;border-radius:999px;margin-bottom:14px}
+  h1{font-family:"Space Grotesk",Manrope,sans-serif;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.03em;line-height:1.12;margin-bottom:10px}
+  .lead{color:var(--muted);max-width:70ch;margin-bottom:26px}
+  section{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:16px;box-shadow:0 10px 30px rgba(16,40,32,.05)}
+  h2{font-family:"Space Grotesk",Manrope,sans-serif;font-size:1.15rem;margin-bottom:8px;letter-spacing:-.01em}
+  p,li{color:#263A34;font-size:.96rem}
+  p + p{margin-top:8px}
+  ul{margin:8px 0 0 20px;display:grid;gap:5px}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.92rem}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:#F7FBF9}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;background:#EEF5F2;padding:1px 5px;border-radius:5px}
+  .note{background:#FFF7E8;border-color:#F4DFB6}
+  .draft{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+  .draft b{color:#7F1D1D}
+  footer{max-width:860px;margin:0 auto;padding:0 22px 46px;color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="web.html"><img src="icon-192.png" alt="" /> Bitcycling</a>
+    <nav><a href="web.html">Ana Sayfa</a> &nbsp;·&nbsp; <a href="index.html">Uygulamayı aç</a></nav>
+  </div>
+</header>
+
+<main>
+  <span class="kicker">Hukuki</span>
+  <h1>Gizlilik Politikası</h1>
+  <p class="lead">Bitcycling, sürüşten kazanılan bir uygulamadır: GPS mesafesi BTCYC kazandırır ve BTCYC markette kullanılabilir.
+    Bu politika uygulamanın neleri sakladığını, hangi cihaz izinlerini kullandığını ve cihazından nelerin çıktığını açıklar.
+    Son güncelleme: 27 Aralık 2026.</p>
+
+  <section class="note draft">
+    <b>TASLAK — hukuki danışmanlık değildir.</b> Köşeli parantezli yer tutucuları ([ŞİRKET UNVANI], [ADRES], [E-POSTA]) doldurun ve
+    bu sayfayı mağazada yayınlamadan önce bir hukukçuya inceletin. İncelemeden sonra bu uyarıyı kaldırın. İngilizce sürüm:
+    <a href="privacy.html">Privacy Policy (English)</a> · KVKK metni: <a href="kvkk.html">KVKK Aydınlatma Metni</a> ·
+    Kullanım Koşulları: <a href="terms.html">Kullanım Koşulları</a>.
+  </section>
+
+  <section>
+    <h2>1. Kısa özet</h2>
+    <p>Varsayılan sürüm (web PWA, Android ve iOS uygulamaları) <b>tamamen cihazında</b> çalışır. Profil bilgileri, sürüşler,
+      rota noktaları, bakiyeler, transferler ve market siparişleri telefonunun veya tarayıcının yerel depolamasında tutulur.
+      Uygulamada bir operatör arka uç (backend) adresi tanımlamadıkça hiçbir hesap verisi Bitcycling sunucusuna gönderilmez
+      (bkz. bölüm 5). Reklam SDK'sı ve üçüncü taraf analiz SDK'sı yoktur.</p>
+    <p class="note" style="padding:12px 14px;border:1px solid #F4DFB6;border-radius:12px;margin-top:10px">
+      <b>Mevcut demo sürümü:</b> BTCYC sanal bir demo puanıdır. Market siparişleri, cüzdan transferleri, kimlik kontrolleri ve
+      1 € erişim ücreti simülasyondur; gerçek ödeme alınmaz, gerçek ürün, ödül veya ödeme yapılmaz.
+      Uygulamada hiçbir yere gerçek kart bilgisi girmeyin.</p>
+  </section>
+
+  <section>
+    <h2>2. Cihazında saklanan veriler</h2>
+    <table>
+      <thead><tr><th>Veri</th><th>Neden saklanır</th></tr></thead>
+      <tbody>
+        <tr><td>Ad, soyad, e-posta, telefon numarası, profil özçekimi</td><td>Hesap kimliği ve “gerçek kişi, tek hesap” kuralı.</td></tr>
+        <tr><td>GPS rota noktaları, mesafe, süre, ortalama hız, hız sınırı ihlalleri</td><td>Sürüş geçmişi, BTCYC yüklemeleri, kötüye kullanım kontrolleri (40 km/s sınırı, günlük 100 km üst sınırı).</td></tr>
+        <tr><td>BTCYC bakiyesi, hareket kayıtları, cüzdan adresi, transferler, siparişler</td><td>Cüzdan, market kullanım geçmişi ve transfer sınırları.</td></tr>
+        <tr><td>Rozetler, görevler, seri, günlük hedef, dil ve tema ayarları</td><td>İlerleme ve kullanıcı tercihleri.</td></tr>
+        <tr><td>Cihaz ve oturum listesi, bildirim merkezi</td><td>Güvenlik özeti ve uygulama içi uyarılar.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:10px">Web'de bu veriler tarayıcının yerel depolamasında <code>bitcycling.v1</code> anahtarında tutulur.
+      İstediğin zaman <b>Profil → Ayarlar → Demo verisini sıfırla</b> ile veya site verilerini temizleyerek / uygulamayı kaldırarak silebilirsin.
+      Dil ve tema gibi ayarlar ayrı <code>bitcycling.*</code> yerel anahtarlarında saklanır.</p>
+  </section>
+
+  <section>
+    <h2>3. Cihaz izinleri</h2>
+    <ul>
+      <li><b>Konum (kesin / yaklaşık):</b> yalnızca GPS sürüşü açıkken mesafe ve hızı ölçmek ve sürüşü haritada göstermek için kullanılır. Simülasyon modu bu izin olmadan çalışır. Sürüşü duraklattığında veya bitirdiğinde takip durur.</li>
+      <li><b>Kamera:</b> kayıt özçekimi, sürüş başlangıcı QR taraması ve profil özçekimi için kullanılır. Kamera görüntüleri cihazda işlenir; hiçbiri yüklenmez.</li>
+      <li><b>Fotoğraflar / dosyalar:</b> yalnızca özçekim için açıkça seçtiğin görsel kullanılır.</li>
+      <li><b>Bildirimler:</b> kazanç, görev ve güvenlik uyarılarını göstermek için kullanılır. Uygulamadan veya sistem ayarlarından kapatabilirsin.</li>
+      <li><b>İnternet:</b> OpenStreetMap harita karoları ve yapılandırılmışsa arka uç API'si için kullanılır. Tüm uygulama kodu, yazı tipleri ve kütüphaneler yerel olarak paketlenir ve çevrimdışı çalışır.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Ağ istekleri ve üçüncü taraflar</h2>
+    <p>Varsayılan yapılandırmada uygulama tek tür ağ isteği yapar: sürüş haritası ve rota geçmişi için
+      <code>tile.openstreetmap.org</code> adresinden harita karoları. Bu istekler, her web isteğinde olduğu gibi IP adresini ve
+      görüntülediğin harita bölgesini içerir. Harita verileri © OpenStreetMap katkıcıları; Open Database License (ODbL) kapsamındadır.
+      Kullanım, OpenStreetMap Vakfı'nın karo kullanım politikasına tabidir. Demoda reklam, analiz, çökme raporlama veya sosyal medya SDK'sı yoktur.</p>
+    <p>Bir operatör arka uç adresi tanımlarsa, arka uç operatörü ek bir taraf olur; bkz. bölüm 5.</p>
+  </section>
+
+  <section>
+    <h2>5. İsteğe bağlı arka uç eşitlemesi</h2>
+    <p>Bir operatör API adresi tanımlarsa (<code>docs/API.md</code>), uygulama durum anlık görüntünü ve olayları (sürüş başlangıcı/bitişi,
+      QR taraması, görev talebi, transfer vb.) o sunucuya yansıtır. Bu arka ucun saklama, güvenlik ve silme sürecinden ilgili operatör sorumludur.
+      “Demo verisiyle keşfet” ile oluşturulan demo kimlikleri hiçbir zaman sunucuya gönderilmez.</p>
+  </section>
+
+  <section>
+    <h2>6. Çocuklar</h2>
+    <p>Bitcycling 16 yaşından küçük çocuklara yönelik değildir. 16 yaşından küçüksen hesap oluşturma.</p>
+  </section>
+
+  <section>
+    <h2>7. Haklarınız ve veri sorumlusu</h2>
+    <p>Varsayılan sürüm verileri yalnızca cihazında sakladığı için verilerini doğrudan sen yönetirsin: uygulamada sıfırla,
+      tarayıcı depolamasını temizle veya uygulamayı kaldır. Arka uç bağlıysa verilerine erişim, düzeltme veya silme talebi için
+      o kurulumun operatörüne başvur.</p>
+    <p>Bu uygulama ve mağaza kayıtları bakımından veri sorumlusu <b>[ŞİRKET UNVANI]</b>, [ADRES], iletişim: <a href="mailto:[E-POSTA]">[E-POSTA]</a>'dır.
+      6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamındaki hakların için <a href="kvkk.html">KVKK Aydınlatma Metni</a>'ne bak.
+      AB/Birleşik Krallık kullanıcıları GDPR/UK GDPR kapsamında erişim, düzeltme, silme, kısıtlama, taşınabilirlik ve itiraz haklarına da sahip olabilir.</p>
+  </section>
+
+  <section>
+    <h2>8. Değişiklikler ve iletişim</h2>
+    <p>Uygulama değiştikçe bu politikayı güncelleyebiliriz; yukarıdaki “son güncelleme” tarihi de değişir.
+      Belirli bir kurulumla ilgili gizlilik soruları için o kurulumla yayımlanan iletişim kanalını kullanabilirsin:
+      <a href="mailto:[E-POSTA]">[E-POSTA]</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Bitcycling</span>
+  <span><a href="web.html">Ana Sayfa</a> · <a href="index.html">Uygulamayı aç</a> · <a href="terms.html">Kullanım Koşulları</a> · <a href="privacy.html">English</a> · <a href="kvkk.html">KVKK</a></span>
+</footer>
+
+</body>
+</html>

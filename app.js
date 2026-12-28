@@ -373,7 +373,7 @@ function renderFunnel() {
 
 /* ---------- onboarding (first run only) ---------- */
 const OB_STEPS = [
-  { ic: 'bike', t: 'Welcome to Bitcycling', p: 'Ride a bike, earn BTCYC, spend them on real rewards. Every 20 km is worth 1 BTCYC.' },
+  { ic: 'bike', t: 'Welcome to Bitcycling', p: 'Ride a bike and earn virtual BTCYC demo points. Every 20 km is worth 1 BTCYC.' },
   { ic: 'target', t: 'Set a daily goal', p: 'The daily earning limit is 100 km. Pick a target that keeps you moving — you can change it later.', goal: true },
   { ic: 'shield', t: 'Fair play is automatic', p: 'GPS verifies your ride and a 40 km/h speed cap protects the reward pool. Faster than that counts as a violation.' },
   { ic: 'bell', t: 'Never miss a reward', p: 'Get a nudge when a quest is ready to claim and when Bike Fest opens. You are in control of every alert.' }
@@ -420,17 +420,29 @@ function notify(text, icon = 'bell') {
   save(); renderNotifDot();
   if (window.API) API.track('notify', { icon: icon });
   trackFunnel('notify', { icon });
+  const outText = window.translateUI ? window.translateUI(text) : text;
+  // native app: schedule a device notification through the OS
+  if (window.BCNative && BCNative.isNative) {
+    if (S.settings && S.settings.osNotif !== false) BCNative.notify('Bitcycling', outText);
+    return;
+  }
   // also surface as a real OS notification when the user has granted permission
   if (S.settings && S.settings.osNotif !== false && 'Notification' in window && Notification.permission === 'granted') {
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller)
-        navigator.serviceWorker.controller.showNotification('Bitcycling', { body: text, icon: 'icon.svg', badge: 'icon.svg', tag: 'bitcycling-' + icon });
-      else new Notification('Bitcycling', { body: text, icon: 'icon.svg' });
+        navigator.serviceWorker.controller.showNotification('Bitcycling', { body: outText, icon: 'icon.svg', badge: 'icon.svg', tag: 'bitcycling-' + icon });
+      else new Notification('Bitcycling', { body: outText, icon: 'icon.svg' });
     } catch {}
   }
 }
 /* request OS notification permission once, from a user gesture */
 function askNotifPermission() {
+  if (window.BCNative && BCNative.isNative) {
+    return BCNative.requestNotifPermission().then(ok => {
+      S.settings.osNotif = ok; save(); renderNotifSettings();
+      toast(ok ? 'Device notifications are on' : 'Notifications stay in-app only', ok ? 'good' : 'bad');
+    });
+  }
   if (!('Notification' in window)) return toast('This browser has no notification support.', 'bad');
   if (Notification.permission === 'granted') { S.settings.osNotif = true; save(); return toast('Browser notifications are on', 'good'); }
   if (Notification.permission === 'denied') return toast('Notifications are blocked in the browser settings.', 'bad');
@@ -582,7 +594,6 @@ function claimQuest(id) {
   addBalance(q.reward, 'bonus', `Quest reward · ${q.t}`);
   confetti(22);
   toast(`Quest complete! +${nf(q.reward)} BTCYC · +30 XP`, 'good');
-  notify(`Quest reward: ${q.t} · +${nf(q.reward)} BTCYC`, 'target');
   checkBadges();
 }
 document.addEventListener('click', e => {
@@ -680,14 +691,14 @@ function setStep(n) {
     if (i < n - 1) li.querySelector('span').textContent = '✓';
     else li.querySelector('span').textContent = String(i + 1);
   });
-  $('#signupNext').textContent = n === 4 ? 'Complete payment · 1 €' : 'Continue';
+  $('#signupNext').textContent = n === 4 ? 'Start demo' : 'Continue';
 }
 function readSelfie(file, preview) {
   if (!file) return;
   const r = new FileReader();
   r.onload = () => {
     selfieData = r.result;
-    preview.innerHTML = `<img src="${escAttr(selfieData)}" alt="Selfie" />`;
+    preview.innerHTML = `<img src="${escAttr(selfieData)}" alt="Demo avatar" />`;
   };
   r.readAsDataURL(file);
 }
@@ -704,7 +715,7 @@ $('#signupNext').addEventListener('click', () => {
     return setStep(2);
   }
   if (step === 2) {
-    if (!selfieData) return toast('You need to upload a selfie to continue.', 'bad');
+    if (!selfieData) return toast('Pick a demo avatar to continue.', 'bad');
     return setStep(3);
   }
   if (step === 3) {
@@ -723,7 +734,7 @@ $('#signupNext').addEventListener('click', () => {
   save();
   trackFunnel('signup', {});
   confetti(40);
-  toast('Welcome! Access unlocked — 1 BTCYC sign-up gift credited.', 'good');
+  toast('Welcome! Demo access is open — 1 BTCYC demo gift added.', 'good');
   addBalance(1, 'bonus', 'Sign-up gift');
   enterApp();
 });
@@ -789,7 +800,7 @@ function seedDemo() {
     { id: 1, ts: now - 2 * H, kind: 'bonus', amount: 3, note: 'QR bonus · Istanbul Downtown' },
     { id: 2, ts: now - 2 * D, kind: 'receive', amount: 1.5, note: 'Incoming transfer · Max Reed', from: '@maxr' },
     { id: 3, ts: now - 26 * H, kind: 'earn', amount: 1, note: 'Ride credit · 20 km', km: 20 },
-    { id: 4, ts: now - 3 * D, kind: 'spend', amount: -6.25, note: 'Trade · Energy Gel 12-pack' },
+    { id: 4, ts: now - 3 * D, kind: 'spend', amount: -6.25, note: 'Demo trade · Energy Gel 12-pack' },
     { id: 5, ts: now - 4 * D, kind: 'earn', amount: 1, note: 'Ride credit · 20 km', km: 20 },
     { id: 6, ts: now - 5 * D, kind: 'send', amount: -2.5, note: 'Transfer → Sara Demir', to: '@sarad', trx: 'TRX-8842' },
     { id: 7, ts: now - 6 * D, kind: 'bonus', amount: 5, note: 'Bike Fest volunteer bonus' },
@@ -797,7 +808,7 @@ function seedDemo() {
     { id: 9, ts: now - 11 * D, kind: 'bonus', amount: 8, note: 'Contest prize · longest distance' }
   ].sort((a, b) => b.ts - a.ts);
   S.orders = [
-    { id: 'BC-2041', name: 'Energy Gel · 12-pack', store: 'FuelLab', btc: 6.25, icon: 'zap', status: 'Shipped', ts: now - 3 * D }
+    { id: 'BC-2041', name: 'Energy Gel · 12-pack', store: 'FuelLab', btc: 6.25, icon: 'zap', status: 'Demo', ts: now - 3 * D }
   ];
   S.rides = [
     { ts: now - 26 * H, km: 21.2, min: 74, avg: 17.2, points: genPath(58, 40.9682, 29.0262, 1.1) },
@@ -930,8 +941,7 @@ function startRide() {
   if (r.source === 'gps') {
     if (!navigator.geolocation) { toast('This device has no GPS.', 'bad'); return; }
     toast('Requesting GPS permission…');
-    navigator.geolocation.watchPosition(onGps, onGpsErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
-    watchId = 'pending';
+    watchId = navigator.geolocation.watchPosition(onGps, onGpsErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
   }
   S.rideActive = true;
   acquireWakeLock();
@@ -947,7 +957,7 @@ function startRide() {
 }
 function pauseRide() {
   clearInterval(timer); timer = null;
-  if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
   releaseWakeLock();
   $('#rideToggle').textContent = 'Resume ride';
@@ -958,7 +968,7 @@ function stopRide(confirm = true) {
   const r = ride();
   if (confirm && r.km > 0.01) { finishRide(); return; }
   clearInterval(timer); timer = null;
-  if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
   releaseWakeLock();
   $('#rideToggle').textContent = r.km > 0 ? 'Start new ride' : 'Start ride';
@@ -1006,14 +1016,19 @@ function onGps(pos) {
   pushPoint(c.latitude, c.longitude);
   $('#gpsPill').textContent = `● GPS live · ±${Math.round(c.accuracy || 0)} m`;
 }
-function onGpsErr() {
-  if (watchId === 'pending') {
-    watchId = null;
+function onGpsErr(err) {
+  // only a permission denial switches the ride back to simulation;
+  // temporary timeouts / lost fixes keep the GPS source (no fake distance)
+  if (ride().source !== 'gps') return;
+  if (err && err.code === 1) {
+    if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
     ride().source = 'sim';
     syncSourceUI();
     toast('GPS permission denied — switched back to simulation.', 'bad');
     if (S.rideActive) { clearInterval(timer); timer = setInterval(tick, 1000); }
+    return;
   }
+  $('#gpsPill').textContent = '● GPS signal lost — searching';
 }
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371, toR = d => d * Math.PI / 180;
@@ -1145,6 +1160,7 @@ async function shareRideCard(sum) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
+  const T = s => (window.translateUI ? window.translateUI(s) : s);
 
   // background: emerald gradient + faint topo-ish rings
   const g = c.createLinearGradient(0, 0, W, H);
@@ -1164,14 +1180,14 @@ async function shareRideCard(sum) {
   c.fillText(nf(sum.km, 1), pad, pad + 190);
   c.font = '500 40px Manrope, sans-serif';
   c.fillStyle = '#BFE8D8';
-  c.fillText('km ridden', pad, pad + 244);
+  c.fillText(T('km ridden'), pad, pad + 244);
 
   // stat rows
   const stats = [
-    ['Time', fmtTime(sum.seconds)],
-    ['Avg speed', nf(sum.avg, 1) + ' km/h'],
-    ['Eligible km', nf(sum.eligible, 1)],
-    ['Earned today', S.todayEarn + ' BTCYC']
+    [T('Time'), T(fmtTime(sum.seconds))],
+    [T('Avg speed'), nf(sum.avg, 1) + ' km/h'],
+    [T('Eligible km'), nf(sum.eligible, 1)],
+    [T('Earned today'), S.todayEarn + ' BTCYC']
   ];
   let y = pad + 340;
   c.font = '500 30px Manrope, sans-serif';
@@ -1190,9 +1206,21 @@ async function shareRideCard(sum) {
   y += 40;
   c.fillStyle = sum.over ? '#FCD34D' : '#8FE3C6';
   c.font = '700 26px Manrope, sans-serif';
-  c.fillText(sum.over ? 'Over-limit segment excluded' : 'Ride. Earn. Repeat.', pad, y);
+  c.fillText(sum.over ? T('Over-limit segment excluded') : T('Ride. Earn. Repeat.'), pad, y);
   c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '500 22px Manrope, sans-serif';
   c.fillText('erdalbirinci.github.io/Bitcycling', pad, y + 40);
+
+  // native app: hand the PNG to the OS share sheet (Filesystem + Share plugins)
+  if (window.BCNative && BCNative.isNative) {
+    const ok = await BCNative.shareImage(
+      cv.toDataURL('image/png'),
+      `bitcycling-${Math.round(sum.km)}km.png`,
+      'My Bitcycling ride',
+      `${nf(sum.km, 1)} km — earned ${S.todayEarn} BTCYC`
+    );
+    if (!ok) toast('Sharing is not available on this device.', 'bad');
+    return;
+  }
 
   cv.toBlob(async blob => {
     if (!blob) return toast('Could not build the card.', 'bad');
@@ -1308,7 +1336,7 @@ function finishRide() {
   }
   S.ride = Object.assign(defaults().ride, { source: r.source, mult: r.mult });
   clearInterval(timer); timer = null;
-  if (watchId && watchId !== 'pending') { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   S.rideActive = false;
   releaseWakeLock();
   $('#rideToggle').textContent = 'Start ride';
@@ -1354,7 +1382,7 @@ function renderMarket() {
       <div class="p-img"><span class="p-store">${p.store}</span>${ico(p.icon)}</div>
       <div class="p-body">
         <span class="p-name">${p.name}</span>
-        <span class="p-price"><span class="coin">₿</span>${nf(p.btc)} <span class="p-fiat">≈ ${money(p.btc)}</span></span>
+        <span class="p-price"><span class="coin">₿</span>${nf(p.btc)}</span>
         <button class="p-btn${S.balance >= p.btc ? '' : ' alt'}" data-product="${p.id}">${S.balance >= p.btc ? 'Trade' : 'Details'}</button>
       </div>
     </article>`).join('') : `<p class="empty" style="grid-column:1/-1">No products in this filter.</p>`;
@@ -1364,7 +1392,7 @@ function renderMarket() {
       <span class="list-ico gold">${ico(o.icon || o.emoji)}</span>
       <div class="list-body"><b>${o.name}</b><small>${o.store} · ${o.status} · ${ago(o.ts)}</small></div>
       <span class="list-amt minus">-${nf(o.btc)}</span>
-    </div>`).join('') : `<p class="empty">No trades yet. Buy products in the market with the BTCYC you earned.</p>`;
+    </div>`).join('') : `<p class="empty">No demo trades yet. Try a simulated trade with your BTCYC points.</p>`;
 }
 $('#marketChips').addEventListener('click', e => {
   const b = e.target.closest('[data-cat]'); if (!b) return;
@@ -1400,20 +1428,20 @@ document.addEventListener('click', e => {
   openModal(`
     <div class="detail-hero">${ico(p.icon)}</div>
     <h3>${p.name}</h3>
-    <p class="lead">${p.store} · virtual store · market section</p>
+    <p class="lead">${p.store} · sample product · demo market</p>
     <div class="detail-price">
-      <div><small>Trade price</small><span class="amount"><span class="coin">₿</span>${nf(p.btc)} BTCYC</span></div>
-      <div style="text-align:right"><small>Rent value</small><b>${money(p.btc)}</b></div>
+      <div><small>Demo price</small><span class="amount"><span class="coin">₿</span>${nf(p.btc)} BTCYC</span></div>
+      <div style="text-align:right"><small>Demo only</small><b>No real item</b></div>
     </div>
     <div class="spec-list">
       <div><span>Category</span><b>${p.cat[0].toUpperCase() + p.cat.slice(1)}</b></div>
-      <div><span>Stock</span><b>${p.stock} units</b></div>
-      <div><span>Shipping</span><b>${p.ship}</b></div>
+      <div><span>Stock (sample)</span><b>${p.stock} units</b></div>
+      <div><span>Delivery</span><b>Not shipped — demo</b></div>
       <div><span>Your balance</span><b>${nf(S.balance)} BTCYC</b></div>
     </div>
     ${afford ? '' : `<div class="balance-warn">Insufficient balance. ${nf(p.btc - S.balance)} BTCYC more to earn — 100 km a day = 5 BTCYC.</div>`}
     <div class="row gap" style="gap:10px">
-      <button class="btn btn-primary btn-lg" style="flex:1" ${afford ? `data-trade="${p.id}"` : 'disabled'}>${afford ? 'Confirm trade' : 'Insufficient balance'}</button>
+      <button class="btn btn-primary btn-lg" style="flex:1" ${afford ? `data-trade="${p.id}"` : 'disabled'}>${afford ? 'Simulate trade' : 'Insufficient balance'}</button>
       ${afford ? '' : `<button class="btn btn-soft btn-lg" style="flex:1" data-nav="ride" data-modal-close>Go to ride</button>`}
     </div>`);
 });
@@ -1422,18 +1450,18 @@ document.addEventListener('click', e => {
   const p = PRODUCTS.find(x => x.id === b.dataset.trade); if (!p) return;
   if (S.balance < p.btc) return toast('Insufficient balance.', 'bad');
   trackFunnel('redeem', { product: p.name, btc: p.btc });
-  addBalance(-p.btc, 'spend', `Trade · ${p.name}`);
+  addBalance(-p.btc, 'spend', `Demo trade · ${p.name}`);
   const id = 'BC-' + Math.floor(1000 + Math.random() * 8999);
-  S.orders.unshift({ id, name: p.name, store: p.store, btc: p.btc, icon: p.icon, status: 'Preparing', ts: Date.now() });
+  S.orders.unshift({ id, name: p.name, store: p.store, btc: p.btc, icon: p.icon, status: 'Demo', ts: Date.now() });
   save(); renderAll(); closeModal();
   confetti(24);
   openModal(`
-    <h3>Trade confirmed</h3>
-    <p class="lead">Your order number is <b>${id}</b>. ${p.store} store is preparing the item; shipping details will go to the address in your profile.</p>
+    <h3>Demo trade simulated</h3>
+    <p class="lead">Demo reference ${id}. No real product is reserved, paid or shipped. Your virtual BTCYC balance was reduced for this simulation.</p>
     <div class="summary-grid">
-      <div><b>${nf(p.btc)}</b><small>BTCYC paid</small></div>
+      <div><b>${nf(p.btc)}</b><small>BTCYC spent (demo)</small></div>
       <div><b>${nf(S.balance)}</b><small>remaining balance</small></div>
-      <div><b>${p.ship}</b><small>estimated delivery</small></div>
+      <div><b>0</b><small>items shipped</small></div>
     </div>
     <button class="btn btn-primary btn-lg" data-nav="market" data-modal-close style="width:100%">Back to market</button>`);
 });
@@ -1450,7 +1478,6 @@ function grantQr(source) {
   if (window.API) API.track('qr_scan', { city: city, gain: gain, source: source });
   trackFunnel('qr_scan', { city: city, gain: gain, source: source });
   confetti(24);
-  notify(`+${gain} BTCYC QR bonus · ${city}`, 'qr');
   toast(`+${gain} BTCYC — ${city} QR code scanned${source === 'cam' ? ' (camera)' : ''}!`, 'good');
   checkBadges();
 }
@@ -1549,7 +1576,19 @@ $('#toggleNotify').addEventListener('change', e => { S.settings.notify = e.targe
 $('#osNotifBtn').addEventListener('click', () => askNotifPermission());
 $('#langRow').addEventListener('click', () => setLang(getLang() === 'en' ? 'tr' : 'en'));
 function renderNotifSettings() {
-  const el = $('#osNotifState'); if (!el || !('Notification' in window)) return;
+  const el = $('#osNotifState');
+  if (window.BCNative && BCNative.isNative) {
+    if (el) el.textContent = S.settings.osNotif ? 'On — device notifications are enabled' : 'Off — get alerts even when the app is closed';
+    BCNative.checkNotifPermission().then(ok => {
+      if (el) el.textContent = ok ? 'On — alerts arrive even when the app is closed' : 'Off — get alerts even when the app is closed';
+    });
+    const g0 = $('#dailyGoalVal'); if (g0) g0.textContent = (S.dailyGoal || 25) + ' km';
+    return;
+  }
+  if (!el || !('Notification' in window)) {
+    const g1 = $('#dailyGoalVal'); if (g1) g1.textContent = (S.dailyGoal || 25) + ' km';
+    return;
+  }
   const p = Notification.permission;
   el.textContent = p === 'granted' ? 'On — alerts arrive even when the app is closed'
     : p === 'denied' ? 'Blocked in browser settings' : 'Off — get alerts even when the app is closed';
@@ -1565,7 +1604,7 @@ $('#dailyGoalVal') && $('#dailyGoalVal').closest('.row-item').addEventListener('
 $('#profileSelfie').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { S.user.selfie = r.result; save(); renderProfile(); toast('Selfie updated.', 'good'); };
+  r.onload = () => { S.user.selfie = r.result; save(); renderProfile(); toast('Demo avatar updated.', 'good'); };
   r.readAsDataURL(f);
 });
 $('#resetBtn').addEventListener('click', () => {
@@ -1608,7 +1647,7 @@ function renderHome() {
   $('#homeAvatar').innerHTML = av;
   setNum($('#chipBalance'), S.balance);
   setNum($('#heroBalance'), S.balance);
-  $('#heroFiat').textContent = `≈ ${money(S.balance)} in value`;
+  $('#heroFiat').textContent = 'demo points · no cash value';
 
   const goal = S.dailyGoal > 0 ? S.dailyGoal : DAILY_KM;
   const prog = Math.min(S.todayKm, goal) / goal;
@@ -1795,7 +1834,7 @@ function renderWallet() {
   setNum($('#walletBalance'), S.balance);
   setNum($('#walletEarned'), S.earned);
   setNum($('#walletSpent'), S.spent);
-  $('#walletFiat').textContent = money(S.balance);
+  $('#walletFiat').textContent = 'None (demo)';
   $('#wRides').textContent = S.rides.length;
   $('#wKm').textContent = nf(S.totalKm, 1);
   $('#wQr').textContent = S.qrCount;
@@ -1836,11 +1875,11 @@ $('#receiveBtn').addEventListener('click', () => {
   const qr = document.querySelector('#qrVisual svg');
   openModal(`
     <h3>Receive BTCYC</h3>
-    <p class="lead">Send your wallet address to the other party; incoming transfers are credited instantly.</p>
+    <p class="lead">Demo wallet code. Transfers are simulated on this device only.</p>
     <div class="addr-code">${ensureWallet()}</div>
     ${qr ? `<div class="qr-visual" style="margin:0 auto 16px">${qr.outerHTML}</div>` : ''}
     <button class="btn btn-primary btn-lg" id="receiveCopy" style="width:100%">Copy address</button>
-    <div class="secure-note">${ico('lock')} Share your address only with people you trust. Confirmed transfers cannot be reversed.</div>`);
+    <div class="secure-note">${ico('lock')} Demo only: nothing is sent and no address leaves this device.</div>`);
   $('#receiveCopy').addEventListener('click', () => copyText(ensureWallet(), 'Wallet address'));
 });
 
@@ -1855,7 +1894,7 @@ function contactRow(c) {
 
 function openTransfer() {
   openModal(`
-    <h3>Transfer to wallet</h3>
+    <h3>Demo transfer</h3>
     <p class="lead">Pick a recipient from your contacts or paste a wallet code. You have <b>${nf(S.balance)} BTCYC</b>.</p>
     <label class="field"><span>Recipient</span><input id="tTo" placeholder="@user or BCYC-XXXX-XXXX" autocomplete="off" /></label>
     <div class="transfer-contacts" id="tContacts">${CONTACTS.map(contactRow).join('')}</div>
@@ -1877,7 +1916,7 @@ function openTransfer() {
       <div><small>After sending</small><b id="tLeft">${nf(S.balance)}</b></div>
     </div>
     <button class="btn btn-primary btn-lg" id="tSend" style="width:100%">Send</button>
-    <div class="secure-note">${ico('lock')} Transfers complete only after the 2FA code is verified. Demo code: <b>240519</b><br>
+    <div class="secure-note">${ico('lock')} Demo only: no real transfer is sent. Demo code: <b>240519</b><br>
       Remaining daily transfer limit: <b>${nf(Math.max(0, TRANSFER_LIMIT - (S.transferredToday || 0)), 0)} BTCYC</b></div>`);
 
   wireOtp($('#tOtp'));
@@ -1956,22 +1995,22 @@ function sendTransfer() {
   S.lastTransferDay = dayKey();
   addBalance(-amt, 'send', `Transfer → ${rec.name}${note ? ' · ' + note : ''}`,
              { to: rec.handle, trx });
-  notify(`${nf(amt)} BTCYC sent → ${rec.name} · ${trx}`, 'share');
+  notify(`${nf(amt)} BTCYC demo transfer → ${rec.name} · ${trx}`, 'share');
   confetti(18);
   openModal(`
     <div class="ok-badge">✓</div>
-    <h3 style="text-align:center">Transfer complete</h3>
-    <p class="lead" style="text-align:center">${esc(rec.name)} (${esc(rec.handle)}) — ${nf(amt)} BTCYC transferred.</p>
+    <h3 style="text-align:center">Demo transfer simulated</h3>
+    <p class="lead" style="text-align:center">${esc(rec.name)} (${esc(rec.handle)}) — ${nf(amt)} BTCYC demo transfer recorded on this device.</p>
     <div class="summary-grid">
-      <div><b>${nf(amt)}</b><small>sent</small></div>
+      <div><b>${nf(amt)}</b><small>demo amount</small></div>
       <div><b>${nf(S.balance)}</b><small>remaining balance</small></div>
-      <div><b>${trx}</b><small>tx id</small></div>
+      <div><b>${trx}</b><small>demo reference</small></div>
     </div>
     <div class="row gap" style="gap:10px">
       <button class="btn btn-soft btn-lg" style="flex:1" data-modal-close>Close</button>
       <button class="btn btn-primary btn-lg" style="flex:1" data-nav="wallet" data-modal-close>View ledger</button>
     </div>`);
-  toast(`${nf(amt)} BTCYC sent.`, 'good');
+  toast(`${nf(amt)} BTCYC demo transfer recorded.`, 'good');
 }
 
 document.addEventListener('click', e => {
@@ -2013,8 +2052,8 @@ $('#appealBtn').addEventListener('click', () => {
   const b = $('#appealBtn');
   if (b.disabled) return;
   b.disabled = true; b.textContent = 'Appeal submitted ✓';
-  toast('Your appeal has been received — you’ll hear back within 48 hours.', 'good');
-  notify('Account suspension appeal received · review in progress', 'shield');
+  toast('Demo only: no appeal is sent. Use the demo button to reopen the account.', 'good');
+  notify('Demo: suspension appeal not sent', 'shield');
 });
 $('#suspendDemo').addEventListener('click', () => {
   S.suspended = false; S.violations = []; S.strikesWarned = false; save();
@@ -2161,7 +2200,7 @@ function renderProfile() {
   $('#profileName').textContent = [u.name, u.surname].filter(Boolean).join(' ') || 'Bitcycling User';
   $('#profileEmail').textContent = u.email || '—';
   $('#profilePhone').textContent = u.phone || '—';
-  $('#pill2fa').textContent = S.settings.twoFA ? '2FA on' : '2FA off';
+  $('#pill2fa').textContent = S.settings.twoFA ? 'Demo 2FA on' : 'Demo 2FA off';
   $('#pill2fa').className = 'pill ' + (S.settings.twoFA ? 'pill-blue' : 'pill-green');
   $('#toggle2fa').checked = !!S.settings.twoFA;
   $('#toggleData').checked = !!S.settings.dataShare;
@@ -2201,7 +2240,8 @@ window.onLangChange = () => renderAll();
 setInterval(() => { if (!$('#appScreen').hidden) renderAll(); }, 60000);
 
 /* ---------- PWA ---------- */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if (!(window.BCNative && BCNative.isNative) && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // the native apps ship the shell inside the package, so the SW is only for the web/PWA
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
